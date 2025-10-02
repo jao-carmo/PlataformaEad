@@ -1,0 +1,38 @@
+@model PlataformaEAD.Models.Curso
+
+@{
+    ViewData["Title"] = "Excluir Curso";
+}
+
+<h2>Excluir Curso</h2>
+
+<h3 class="text-danger">Tem certeza que deseja excluir este curso?</h3>
+<div>
+    <hr />
+    <dl class="row">
+        <dt class="col-sm-3">Título</dt>
+        <dd class="col-sm-9">@Model.Titulo</dd>
+
+        <dt class="col-sm-3">Descrição</dt>
+        <dd class="col-sm-9">@(Model.Descricao ?? "-")</dd>
+
+        <dt class="col-sm-3">Preço Base</dt>
+        <dd class="col-sm-9">@Model.PrecoBase.ToString("C")</dd>
+
+        <dt class="col-sm-3">Carga Horária</dt>
+        <dd class="col-sm-9">@Model.CargaHoraria horas</dd>
+    </dl>
+
+    @if (Model.Matriculas.Any())
+    {
+        <div class="alert alert-danger">
+            <strong>Atenção!</strong> Este curso possui @Model.Matriculas.Count matrícula(s) e não pode ser excluído.
+        </div>
+    }
+
+    <form asp-action="Delete">
+        <input type="hidden" asp-for="Id" />
+        <button type="submit" class="btn btn-danger" @(Model.Matriculas.Any() ? "disabled" : "")>Excluir</button>
+        <a asp-action="Index" class="btn btn-secondary">Voltar</a>
+    </form>
+</div>

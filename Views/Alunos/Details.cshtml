@@ -1,0 +1,73 @@
+@model PlataformaEAD.Models.Aluno
+
+@{
+    ViewData["Title"] = "Detalhes do Aluno";
+}
+
+<h2>Detalhes do Aluno</h2>
+
+<div>
+    <hr />
+    <dl class="row">
+        <dt class="col-sm-3">Nome</dt>
+        <dd class="col-sm-9">@Model.Nome</dd>
+
+        <dt class="col-sm-3">Email</dt>
+        <dd class="col-sm-9">@Model.Email</dd>
+
+        <dt class="col-sm-3">Telefone</dt>
+        <dd class="col-sm-9">@Model.Telefone</dd>
+    </dl>
+</div>
+
+<h3 class="mt-4">Matrículas</h3>
+@if (Model.Matriculas.Any())
+{
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>Curso</th>
+                <th>Data</th>
+                <th>Preço Pago</th>
+                <th>Status</th>
+                <th>Progresso</th>
+                <th>Nota Final</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var matricula in Model.Matriculas.OrderByDescending(m => m.Data))
+            {
+                <tr>
+                    <td>@matricula.Curso.Titulo</td>
+                    <td>@matricula.Data.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</td>
+                    <td>@matricula.PrecoPago.ToString("C")</td>
+                    <td>
+                        @if (matricula.Status == PlataformaEAD.Models.StatusMatricula.Ativo)
+                        {
+                            <span class="badge bg-success">Ativo</span>
+                        }
+                        else if (matricula.Status == PlataformaEAD.Models.StatusMatricula.Concluido)
+                        {
+                            <span class="badge bg-primary">Concluído</span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-danger">Cancelado</span>
+                        }
+                    </td>
+                    <td>@matricula.Progresso%</td>
+                    <td>@(matricula.NotaFinal?.ToString("0.00") ?? "-")</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+else
+{
+    <p class="text-muted">Nenhuma matrícula encontrada.</p>
+}
+
+<div class="mt-3">
+    <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-warning">Editar</a>
+    <a asp-action="Index" class="btn btn-secondary">Voltar</a>
+</div>

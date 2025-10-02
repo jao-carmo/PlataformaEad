@@ -1,0 +1,215 @@
+﻿@{
+    ViewData["Title"] = "Dashboard";
+}
+
+<!-- Hero Section -->
+<div class="mb-5">
+    <div class="card shadow-custom" style="background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%); border: none;">
+        <div class="card-body text-white p-5">
+            <h1 class="display-4 fw-bold mb-3">📚 Bem-vindo à Plataforma EAD</h1>
+            <p class="lead mb-0">Sistema completo de gerenciamento de cursos e matrículas online</p>
+        </div>
+    </div>
+</div>
+
+<!-- Stats Cards -->
+<div class="row g-4 mb-5">
+    <div class="col-lg-4 col-md-6">
+        <div class="card hover-lift" style="border-left: 4px solid #6366f1;">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <p class="text-muted mb-1 text-uppercase" style="font-size: 0.875rem; font-weight: 600;">Total de Alunos</p>
+                        <h2 class="fw-bold mb-0" style="color: #6366f1;">@ViewBag.TotalAlunos</h2>
+                        <small class="text-muted">Alunos cadastrados</small>
+                    </div>
+                    <div class="rounded-circle d-flex align-items-center justify-content-center" 
+                         style="width: 60px; height: 60px; background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);">
+                        <span style="font-size: 2rem;">👥</span>
+                    </div>
+                </div>
+                <a asp-controller="Alunos" asp-action="Index" class="btn btn-primary btn-sm mt-3 w-100">
+                    Gerenciar Alunos →
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4 col-md-6">
+        <div class="card hover-lift" style="border-left: 4px solid #8b5cf6;">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <p class="text-muted mb-1 text-uppercase" style="font-size: 0.875rem; font-weight: 600;">Total de Cursos</p>
+                        <h2 class="fw-bold mb-0" style="color: #8b5cf6;">@ViewBag.TotalCursos</h2>
+                        <small class="text-muted">Cursos disponíveis</small>
+                    </div>
+                    <div class="rounded-circle d-flex align-items-center justify-content-center" 
+                         style="width: 60px; height: 60px; background: linear-gradient(135deg, #8b5cf6 0%, #ec4899 100%);">
+                        <span style="font-size: 2rem;">📖</span>
+                    </div>
+                </div>
+                <a asp-controller="Cursos" asp-action="Index" class="btn btn-primary btn-sm mt-3 w-100">
+                    Gerenciar Cursos →
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4 col-md-6">
+        <div class="card hover-lift" style="border-left: 4px solid #ec4899;">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <p class="text-muted mb-1 text-uppercase" style="font-size: 0.875rem; font-weight: 600;">Matrículas Ativas</p>
+                        <h2 class="fw-bold mb-0" style="color: #ec4899;">@ViewBag.TotalMatriculas</h2>
+                        <small class="text-muted">De @ViewBag.TotalMatriculasGeral no total</small>
+                    </div>
+                    <div class="rounded-circle d-flex align-items-center justify-content-center" 
+                         style="width: 60px; height: 60px; background: linear-gradient(135deg, #ec4899 0%, #f43f5e 100%);">
+                        <span style="font-size: 2rem;">✏️</span>
+                    </div>
+                </div>
+                <a asp-controller="Matriculas" asp-action="Index" class="btn btn-primary btn-sm mt-3 w-100">
+                    Gerenciar Matrículas →
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Additional Stats Row -->
+<div class="row g-4 mb-5">
+    <div class="col-lg-3 col-md-6">
+        <div class="card text-center" style="background: linear-gradient(135deg, #10b981 0%, #059669 100%); color: white; border: none;">
+            <div class="card-body">
+                <div style="font-size: 2.5rem; margin-bottom: 0.5rem;">✅</div>
+                <h3 class="fw-bold mb-1">@ViewBag.MatriculasConcluidas</h3>
+                <p class="mb-0 small">Matrículas Concluídas</p>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-3 col-md-6">
+        <div class="card text-center" style="background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%); color: white; border: none;">
+            <div class="card-body">
+                <div style="font-size: 2.5rem; margin-bottom: 0.5rem;">📊</div>
+                <h3 class="fw-bold mb-1">@(ViewBag.TotalMatriculasGeral > 0 ? Math.Round((double)ViewBag.MatriculasConcluidas / ViewBag.TotalMatriculasGeral * 100, 1) : 0)%</h3>
+                <p class="mb-0 small">Taxa de Conclusão</p>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-3 col-md-6">
+        <div class="card text-center" style="background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%); color: white; border: none;">
+            <div class="card-body">
+                <div style="font-size: 2.5rem; margin-bottom: 0.5rem;">📚</div>
+                <h3 class="fw-bold mb-1">@(ViewBag.TotalCursos > 0 && ViewBag.TotalAlunos > 0 ? Math.Round((double)ViewBag.TotalMatriculasGeral / ViewBag.TotalAlunos, 1) : 0)</h3>
+                <p class="mb-0 small">Média de Cursos/Aluno</p>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-3 col-md-6">
+        <div class="card text-center" style="background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%); color: white; border: none;">
+            <div class="card-body">
+                <div style="font-size: 2.5rem; margin-bottom: 0.5rem;">👨‍🎓</div>
+                <h3 class="fw-bold mb-1">@(ViewBag.TotalCursos > 0 ? Math.Round((double)ViewBag.TotalMatriculasGeral / ViewBag.TotalCursos, 1) : 0)</h3>
+                <p class="mb-0 small">Média de Alunos/Curso</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Features Section -->
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="card h-100">
+            <div class="card-header">
+                <i class="fas fa-star me-2"></i>Recursos da Plataforma
+            </div>
+            <div class="card-body">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <div class="d-flex align-items-start">
+                            <div class="me-3" style="font-size: 1.5rem;">✅</div>
+                            <div>
+                                <h6 class="fw-bold mb-1">Gestão Completa</h6>
+                                <p class="text-muted small mb-0">Relacionamento N:N entre Alunos e Cursos com histórico detalhado</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="d-flex align-items-start">
+                            <div class="me-3" style="font-size: 1.5rem;">💰</div>
+                            <div>
+                                <h6 class="fw-bold mb-1">Controle Financeiro</h6>
+                                <p class="text-muted small mb-0">Campos decimais com precisão para valores monetários</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="d-flex align-items-start">
+                            <div class="me-3" style="font-size: 1.5rem;">📊</div>
+                            <div>
+                                <h6 class="fw-bold mb-1">Acompanhamento</h6>
+                                <p class="text-muted small mb-0">Controle de progresso e status das matrículas</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="d-flex align-items-start">
+                            <div class="me-3" style="font-size: 1.5rem;">🔒</div>
+                            <div>
+                                <h6 class="fw-bold mb-1">Proteção de Dados</h6>
+                                <p class="text-muted small mb-0">DeleteBehavior.Restrict para preservar histórico</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="d-flex align-items-start">
+                            <div class="me-3" style="font-size: 1.5rem;">🔍</div>
+                            <div>
+                                <h6 class="fw-bold mb-1">Busca Avançada</h6>
+                                <p class="text-muted small mb-0">Pesquisa por texto em Alunos e Cursos</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="d-flex align-items-start">
+                            <div class="me-3" style="font-size: 1.5rem;">⚡</div>
+                            <div>
+                                <h6 class="fw-bold mb-1">Validações</h6>
+                                <p class="text-muted small mb-0">Regras de negócio automatizadas e validações inteligentes</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card h-100" style="background: linear-gradient(135deg, #dbeafe 0%, #e0e7ff 100%); border: none;">
+            <div class="card-body">
+                <h5 class="fw-bold mb-3" style="color: #4f46e5;">🚀 Comece Agora</h5>
+                <div class="d-grid gap-3">
+                    <a asp-controller="Alunos" asp-action="Create" class="btn btn-primary">
+                        <i class="fas fa-plus me-2"></i>Novo Aluno
+                    </a>
+                    <a asp-controller="Cursos" asp-action="Create" class="btn btn-primary">
+                        <i class="fas fa-plus me-2"></i>Novo Curso
+                    </a>
+                    <a asp-controller="Matriculas" asp-action="Create" class="btn btn-primary">
+                        <i class="fas fa-plus me-2"></i>Nova Matrícula
+                    </a>
+                </div>
+                <hr class="my-4">
+                <p class="small text-muted mb-0">
+                    <i class="fas fa-info-circle me-2"></i>
+                    Sistema desenvolvido com ASP.NET Core MVC e PostgreSQL
+                </p>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,114 @@
+@model IEnumerable<PlataformaEAD.Models.Matricula>
+
+@{
+    ViewData["Title"] = "Matrículas";
+}
+
+<!-- Page Header -->
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="fw-bold mb-1">✏️ Gerenciar Matrículas</h2>
+        <p class="text-muted mb-0">Controle completo de todas as matrículas de alunos em cursos</p>
+    </div>
+    <a asp-action="Create" class="btn btn-primary">
+        <i class="fas fa-plus me-2"></i>Nova Matrícula
+    </a>
+</div>
+
+<!-- Table Card -->
+<div class="card">
+    <div class="card-header">
+        <i class="fas fa-list me-2"></i>Lista de Matrículas
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead>
+                    <tr>
+                        <th>👤 Aluno</th>
+                        <th>📚 Curso</th>
+                        <th>📅 Data</th>
+                        <th>💰 Preço Pago</th>
+                        <th>📊 Status</th>
+                        <th style="min-width: 150px;">📈 Progresso</th>
+                        <th>⭐ Nota Final</th>
+                        <th class="text-center" style="width: 200px;">⚙️ Ações</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model.Any())
+                    {
+                        @foreach (var item in Model)
+                        {
+                            <tr>
+                                <td class="fw-semibold">@item.Aluno.Nome</td>
+                                <td>@item.Curso.Titulo</td>
+                                <td>@item.Data.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</td>
+                                <td>
+                                    <span class="badge bg-success">@item.PrecoPago.ToString("C")</span>
+                                </td>
+                                <td>
+                                    @if (item.Status == PlataformaEAD.Models.StatusMatricula.Ativo)
+                                    {
+                                        <span class="badge bg-success">✓ Ativo</span>
+                                    }
+                                    else if (item.Status == PlataformaEAD.Models.StatusMatricula.Concluido)
+                                    {
+                                        <span class="badge bg-primary">★ Concluído</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-danger">✗ Cancelado</span>
+                                    }
+                                </td>
+                                <td>
+                                    <div class="progress" style="height: 25px;">
+                                        <div class="progress-bar @(item.Progresso == 100 ? "bg-success" : item.Progresso >= 50 ? "bg-info" : "bg-warning")" 
+                                             role="progressbar" 
+                                             style="width: @item.Progresso%" 
+                                             aria-valuenow="@item.Progresso" 
+                                             aria-valuemin="0" 
+                                             aria-valuemax="100">
+                                            <span class="fw-bold">@item.Progresso%</span>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    @if (item.NotaFinal.HasValue)
+                                    {
+                                        <span class="badge @(item.NotaFinal >= 7 ? "bg-success" : item.NotaFinal >= 5 ? "bg-warning" : "bg-danger")">
+                                            @item.NotaFinal.Value.ToString("0.00")
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted">-</span>
+                                    }
+                                </td>
+                                <td class="text-center">
+                                    <a asp-action="Edit" asp-route-alunoId="@item.AlunoId" asp-route-cursoId="@item.CursoId" 
+                                       class="btn btn-sm btn-warning" title="Editar">
+                                        <i class="fas fa-edit"></i>
+                                    </a>
+                                    <a asp-action="Delete" asp-route-alunoId="@item.AlunoId" asp-route-cursoId="@item.CursoId" 
+                                       class="btn btn-sm btn-danger" title="Excluir">
+                                        <i class="fas fa-trash"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="8" class="text-center py-5 text-muted">
+                                <i class="fas fa-inbox fa-3x mb-3 d-block" style="opacity: 0.3;"></i>
+                                <p class="mb-0">Nenhuma matrícula encontrada</p>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

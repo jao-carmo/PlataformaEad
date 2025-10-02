@@ -1,0 +1,70 @@
+@model PlataformaEAD.Models.ViewModels.EditarMatriculaViewModel
+
+@{
+    ViewData["Title"] = "Editar Matrícula";
+}
+
+<h2>Editar Matrícula</h2>
+
+<hr />
+<div class="row">
+    <div class="col-md-6">
+        <form asp-action="Edit">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+            <input type="hidden" asp-for="AlunoId" />
+            <input type="hidden" asp-for="CursoId" />
+            
+            <div class="form-group mb-3">
+                <label class="control-label">Aluno</label>
+                <input type="text" value="@Model.AlunoNome" class="form-control" readonly />
+            </div>
+            
+            <div class="form-group mb-3">
+                <label class="control-label">Curso</label>
+                <input type="text" value="@Model.CursoTitulo" class="form-control" readonly />
+            </div>
+            
+            <div class="form-group mb-3">
+                <label class="control-label">Data da Matrícula</label>
+                <input type="text" value="@Model.Data.ToLocalTime().ToString("dd/MM/yyyy HH:mm")" class="form-control" readonly />
+            </div>
+            
+            <div class="form-group mb-3">
+                <label asp-for="PrecoPago" class="control-label">Preço Pago</label>
+                <input asp-for="PrecoPago" class="form-control" type="number" step="0.01" />
+                <span asp-validation-for="PrecoPago" class="text-danger"></span>
+            </div>
+            
+            <div class="form-group mb-3">
+                <label asp-for="Status" class="control-label">Status</label>
+                <select asp-for="Status" class="form-select" asp-items="Html.GetEnumSelectList<PlataformaEAD.Models.StatusMatricula>()"></select>
+                <span asp-validation-for="Status" class="text-danger"></span>
+            </div>
+            
+            <div class="form-group mb-3">
+                <label asp-for="Progresso" class="control-label">Progresso (%)</label>
+                <input asp-for="Progresso" class="form-control" type="number" min="0" max="100" />
+                <span asp-validation-for="Progresso" class="text-danger"></span>
+            </div>
+            
+            <div class="form-group mb-3">
+                <label asp-for="NotaFinal" class="control-label">Nota Final (0-10)</label>
+                <input asp-for="NotaFinal" class="form-control" type="number" step="0.01" min="0" max="10" />
+                <span asp-validation-for="NotaFinal" class="text-danger"></span>
+            </div>
+            
+            <div class="alert alert-warning">
+                <strong>Atenção:</strong> Para marcar como <strong>Concluído</strong>, o progresso deve ser <strong>100%</strong>.
+            </div>
+            
+            <div class="form-group">
+                <input type="submit" value="Salvar" class="btn btn-primary" />
+                <a asp-action="Index" class="btn btn-secondary">Voltar</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}
