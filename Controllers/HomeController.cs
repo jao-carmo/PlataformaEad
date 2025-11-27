@@ -1,11 +1,14 @@
 using System.Diagnostics;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using PlataformaEAD.Data;
 using PlataformaEAD.Models;
+using System.Text.Json;
 
 namespace PlataformaEAD.Controllers;
 
+[Authorize]
 public class HomeController : Controller
 {
     private readonly ILogger<HomeController> _logger;
@@ -20,23 +23,54 @@ public class HomeController : Controller
     public async Task<IActionResult> Index()
     {
         // Contagem de alunos
-        ViewBag.TotalAlunos = await _context.Alunos.CountAsync();
+        var totalAlunos = await _context.Alunos.CountAsync();
+        ViewBag.TotalAlunos = totalAlunos;
         
         // Contagem de cursos
-        ViewBag.TotalCursos = await _context.Cursos.CountAsync();
+        var totalCursos = await _context.Cursos.CountAsync();
+        ViewBag.TotalCursos = totalCursos;
         
         // Contagem de matrículas ativas
-        ViewBag.TotalMatriculas = await _context.Matriculas
+        var totalMatriculasAtivas = await _context.Matriculas
             .Where(m => m.Status == StatusMatricula.Ativo)
             .CountAsync();
+        ViewBag.TotalMatriculas = totalMatriculasAtivas;
         
         // Contagem total de todas as matrículas
-        ViewBag.TotalMatriculasGeral = await _context.Matriculas.CountAsync();
+        var totalMatriculasGeral = await _context.Matriculas.CountAsync();
+        ViewBag.TotalMatriculasGeral = totalMatriculasGeral;
         
         // Contagem de matrículas concluídas
-        ViewBag.MatriculasConcluidas = await _context.Matriculas
+        var matriculasConcluidas = await _context.Matriculas
             .Where(m => m.Status == StatusMatricula.Concluido)
             .CountAsync();
+        ViewBag.MatriculasConcluidas = matriculasConcluidas;
+
+        var matriculasCanceladas = await _context.Matriculas
+            .Where(m => m.Status == StatusMatricula.Cancelado)
+            .CountAsync();
+
+        var statusLabels = new[] { "Ativas", "Concluídas", "Canceladas" };
+        var statusValues = new[]
+        {
+            totalMatriculasAtivas,
+            matriculasConcluidas,
+            matriculasCanceladas
+        };
+
+        ViewBag.StatusLabels = JsonSerializer.Serialize(statusLabels);
+        ViewBag.StatusValues = JsonSerializer.Serialize(statusValues);
+
+        var cursos = await _context.Matriculas
+            .Include(m => m.Curso)
+            .GroupBy(m => m.Curso != null ? m.Curso.Titulo : "Sem curso")
+            .Select(g => new { Curso = g.Key, Quantidade = g.Count() })
+            .OrderByDescending(g => g.Quantidade)
+            .Take(6)
+            .ToListAsync();
+
+        ViewBag.CursoLabels = JsonSerializer.Serialize(cursos.Select(c => c.Curso));
+        ViewBag.CursoValues = JsonSerializer.Serialize(cursos.Select(c => c.Quantidade));
         
         return View();
     }

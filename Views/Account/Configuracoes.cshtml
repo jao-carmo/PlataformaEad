@@ -1,0 +1,178 @@
+@model PlataformaEAD.Models.ViewModels.PreferenciasViewModel
+@{
+    ViewData["Title"] = "Configurações";
+}
+
+<div class="container-fluid py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <!-- Header -->
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h2 class="fw-bold mb-1">
+                        <i class="fas fa-cog text-primary me-2"></i>Configurações
+                    </h2>
+                    <p class="text-muted mb-0">Personalize sua experiência na plataforma</p>
+                </div>
+                <a asp-action="Perfil" class="btn btn-outline-secondary">
+                    <i class="fas fa-arrow-left me-2"></i>Voltar ao Perfil
+                </a>
+            </div>
+
+            <form asp-action="Configuracoes" method="post">
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+                <div class="row">
+                    <!-- Coluna esquerda - Notificações -->
+                    <div class="col-md-6 mb-4">
+                        <div class="card shadow-sm border-0 h-100">
+                            <div class="card-header bg-white py-3">
+                                <h5 class="mb-0">
+                                    <i class="fas fa-bell text-info me-2"></i>Notificações
+                                </h5>
+                            </div>
+                            <div class="card-body">
+                                <div class="form-check form-switch mb-4">
+                                    <input asp-for="NotificacoesEmail" class="form-check-input" type="checkbox" style="transform: scale(1.3);" />
+                                    <label asp-for="NotificacoesEmail" class="form-check-label ms-2">
+                                        <strong>Notificações por Email</strong>
+                                        <small class="text-muted d-block">Receber atualizações por email</small>
+                                    </label>
+                                </div>
+
+                                <div class="form-check form-switch mb-4">
+                                    <input asp-for="NotificacoesMatriculas" class="form-check-input" type="checkbox" style="transform: scale(1.3);" />
+                                    <label asp-for="NotificacoesMatriculas" class="form-check-label ms-2">
+                                        <strong>Novas Matrículas</strong>
+                                        <small class="text-muted d-block">Alertas de novas matrículas</small>
+                                    </label>
+                                </div>
+
+                                <div class="form-check form-switch mb-4">
+                                    <input asp-for="NotificacoesConclusoes" class="form-check-input" type="checkbox" style="transform: scale(1.3);" />
+                                    <label asp-for="NotificacoesConclusoes" class="form-check-label ms-2">
+                                        <strong>Cursos Concluídos</strong>
+                                        <small class="text-muted d-block">Alertas de conclusão de cursos</small>
+                                    </label>
+                                </div>
+
+                                <div class="form-check form-switch">
+                                    <input asp-for="RelatoriosSemanais" class="form-check-input" type="checkbox" style="transform: scale(1.3);" />
+                                    <label asp-for="RelatoriosSemanais" class="form-check-label ms-2">
+                                        <strong>Relatórios Semanais</strong>
+                                        <small class="text-muted d-block">Resumo semanal por email</small>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Coluna direita - Aparência -->
+                    <div class="col-md-6 mb-4">
+                        <div class="card shadow-sm border-0 h-100">
+                            <div class="card-header bg-white py-3">
+                                <h5 class="mb-0">
+                                    <i class="fas fa-palette text-primary me-2"></i>Aparência
+                                </h5>
+                            </div>
+                            <div class="card-body">
+                                <div class="mb-4">
+                                    <label asp-for="Tema" class="form-label fw-semibold">Tema</label>
+                                    <div class="row g-2">
+                                        <div class="col-4">
+                                            <input type="radio" class="btn-check" asp-for="Tema" value="claro" id="temaClaro" />
+                                            <label class="btn btn-outline-primary w-100" for="temaClaro">
+                                                <i class="fas fa-sun d-block mb-1"></i>
+                                                <small>Claro</small>
+                                            </label>
+                                        </div>
+                                        <div class="col-4">
+                                            <input type="radio" class="btn-check" asp-for="Tema" value="escuro" id="temaEscuro" />
+                                            <label class="btn btn-outline-primary w-100" for="temaEscuro">
+                                                <i class="fas fa-moon d-block mb-1"></i>
+                                                <small>Escuro</small>
+                                            </label>
+                                        </div>
+                                        <div class="col-4">
+                                            <input type="radio" class="btn-check" asp-for="Tema" value="auto" id="temaAuto" />
+                                            <label class="btn btn-outline-primary w-100" for="temaAuto">
+                                                <i class="fas fa-adjust d-block mb-1"></i>
+                                                <small>Auto</small>
+                                            </label>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="mb-4">
+                                    <label asp-for="Idioma" class="form-label fw-semibold">Idioma</label>
+                                    <select asp-for="Idioma" class="form-select">
+                                        <option value="pt-BR">🇧🇷 Português (Brasil)</option>
+                                        <option value="en-US">🇺🇸 English (US)</option>
+                                        <option value="es-ES">🇪🇸 Español</option>
+                                    </select>
+                                </div>
+
+                                <div>
+                                    <label asp-for="ItensPorPagina" class="form-label fw-semibold">
+                                        Itens por página: <span id="itensPorPaginaValue">@Model.ItensPorPagina</span>
+                                    </label>
+                                    <input asp-for="ItensPorPagina" type="range" class="form-range" min="10" max="100" step="10" 
+                                           oninput="document.getElementById('itensPorPaginaValue').textContent = this.value" />
+                                    <div class="d-flex justify-content-between text-muted small">
+                                        <span>10</span>
+                                        <span>50</span>
+                                        <span>100</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Botões de ação -->
+                <div class="card shadow-sm border-0">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <a asp-action="Notificacoes" class="btn btn-outline-info">
+                                    <i class="fas fa-bell me-2"></i>Ver Notificações
+                                </a>
+                            </div>
+                            <div class="d-flex gap-2">
+                                <button type="reset" class="btn btn-outline-secondary">
+                                    <i class="fas fa-undo me-2"></i>Resetar
+                                </button>
+                                <button type="submit" class="btn btn-primary px-4">
+                                    <i class="fas fa-save me-2"></i>Salvar Configurações
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </form>
+
+            <!-- Card de informações adicionais -->
+            <div class="card shadow-sm border-0 mt-4 border-start border-4 border-info">
+                <div class="card-body">
+                    <div class="d-flex">
+                        <div class="flex-shrink-0">
+                            <i class="fas fa-info-circle fa-2x text-info"></i>
+                        </div>
+                        <div class="flex-grow-1 ms-3">
+                            <h6 class="fw-bold mb-1">Sobre as Configurações</h6>
+                            <p class="text-muted small mb-0">
+                                Suas preferências são salvas automaticamente após clicar em "Salvar". 
+                                O tema será aplicado imediatamente após o recarregamento da página. 
+                                As configurações de notificação afetam apenas notificações futuras.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{ await Html.RenderPartialAsync("_ValidationScriptsPartial"); }
+}

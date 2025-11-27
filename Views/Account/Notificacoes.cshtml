@@ -1,0 +1,219 @@
+@model List<PlataformaEAD.Models.Notificacao>
+@{
+    ViewData["Title"] = "Notificações";
+    var naoLidas = Model.Count(n => !n.Lida);
+}
+
+<div class="container-fluid py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <!-- Header -->
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h2 class="fw-bold mb-1">
+                        <i class="fas fa-bell text-info me-2"></i>Notificações
+                        @if (naoLidas > 0)
+                        {
+                            <span class="badge bg-danger ms-2">@naoLidas não lidas</span>
+                        }
+                    </h2>
+                    <p class="text-muted mb-0">Acompanhe as atualizações do sistema</p>
+                </div>
+                <div class="d-flex gap-2">
+                    <a asp-action="Perfil" class="btn btn-outline-secondary">
+                        <i class="fas fa-arrow-left me-2"></i>Voltar ao Perfil
+                    </a>
+                </div>
+            </div>
+
+            <!-- Ações em massa -->
+            @if (Model.Any())
+            {
+                <div class="card shadow-sm border-0 mb-4">
+                    <div class="card-body py-2">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div class="text-muted">
+                                <i class="fas fa-envelope me-1"></i>
+                                @Model.Count notificações (@naoLidas não lidas)
+                            </div>
+                            <div class="d-flex gap-2">
+                                @if (naoLidas > 0)
+                                {
+                                    <form asp-action="MarcarTodasLidas" method="post" class="d-inline">
+                                        <button type="submit" class="btn btn-sm btn-outline-primary">
+                                            <i class="fas fa-check-double me-1"></i>Marcar todas como lidas
+                                        </button>
+                                    </form>
+                                }
+                                <form asp-action="LimparNotificacoes" method="post" class="d-inline" 
+                                      onsubmit="return confirm('Tem certeza que deseja excluir todas as notificações?');">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger">
+                                        <i class="fas fa-trash me-1"></i>Limpar todas
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+
+            <!-- Lista de notificações -->
+            @if (!Model.Any())
+            {
+                <div class="card shadow-sm border-0">
+                    <div class="card-body py-5 text-center">
+                        <i class="fas fa-bell-slash fa-4x text-muted mb-3"></i>
+                        <h5 class="text-muted">Nenhuma notificação</h5>
+                        <p class="text-muted mb-0">Você não possui notificações no momento.</p>
+                    </div>
+                </div>
+            }
+            else
+            {
+                <div class="list-group shadow-sm" id="notificacoesList">
+                    @foreach (var notificacao in Model)
+                    {
+                        var iconClass = notificacao.Tipo switch
+                        {
+                            PlataformaEAD.Models.TipoNotificacao.Sucesso => "fas fa-check-circle text-success",
+                            PlataformaEAD.Models.TipoNotificacao.Alerta => "fas fa-exclamation-triangle text-warning",
+                            PlataformaEAD.Models.TipoNotificacao.Erro => "fas fa-times-circle text-danger",
+                            PlataformaEAD.Models.TipoNotificacao.NovaMatricula => "fas fa-user-plus text-primary",
+                            PlataformaEAD.Models.TipoNotificacao.CursoConcluido => "fas fa-graduation-cap text-success",
+                            PlataformaEAD.Models.TipoNotificacao.CertificadoGerado => "fas fa-certificate text-warning",
+                            PlataformaEAD.Models.TipoNotificacao.Sistema => "fas fa-cog text-secondary",
+                            _ => "fas fa-info-circle text-info"
+                        };
+
+                        var bgClass = notificacao.Lida ? "" : "bg-light border-start border-4 border-primary";
+                        var timeAgo = GetTimeAgo(notificacao.DataCriacao);
+                        
+                        <div class="list-group-item @bgClass p-3" id="notificacao-@notificacao.Id">
+                            <div class="d-flex">
+                                <div class="flex-shrink-0">
+                                    <div class="rounded-circle p-2 bg-white shadow-sm" style="width: 45px; height: 45px; display: flex; align-items: center; justify-content: center;">
+                                        <i class="@iconClass fa-lg"></i>
+                                    </div>
+                                </div>
+                                <div class="flex-grow-1 ms-3">
+                                    <div class="d-flex justify-content-between align-items-start">
+                                        <div>
+                                            <h6 class="mb-1 fw-semibold @(notificacao.Lida ? "text-muted" : "")">
+                                                @notificacao.Titulo
+                                                @if (!notificacao.Lida)
+                                                {
+                                                    <span class="badge bg-primary ms-2">Nova</span>
+                                                }
+                                            </h6>
+                                            <p class="mb-1 @(notificacao.Lida ? "text-muted" : "")">@notificacao.Mensagem</p>
+                                            <small class="text-muted">
+                                                <i class="fas fa-clock me-1"></i>@timeAgo
+                                                @if (notificacao.Lida && notificacao.DataLeitura.HasValue)
+                                                {
+                                                    <span class="ms-2">
+                                                        <i class="fas fa-eye me-1"></i>Lida em @notificacao.DataLeitura.Value.ToString("dd/MM HH:mm")
+                                                    </span>
+                                                }
+                                            </small>
+                                        </div>
+                                        <div class="d-flex gap-1">
+                                            @if (!string.IsNullOrEmpty(notificacao.Link))
+                                            {
+                                                <a href="@notificacao.Link" class="btn btn-sm btn-outline-primary" 
+                                                   onclick="marcarLida(@notificacao.Id)">
+                                                    <i class="fas fa-external-link-alt"></i>
+                                                </a>
+                                            }
+                                            @if (!notificacao.Lida)
+                                            {
+                                                <button class="btn btn-sm btn-outline-success" onclick="marcarLida(@notificacao.Id)" title="Marcar como lida">
+                                                    <i class="fas fa-check"></i>
+                                                </button>
+                                            }
+                                            <button class="btn btn-sm btn-outline-danger" onclick="excluirNotificacao(@notificacao.Id)" title="Excluir">
+                                                <i class="fas fa-trash"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+
+            <!-- Card de ajuda -->
+            <div class="card shadow-sm border-0 mt-4 border-start border-4 border-info">
+                <div class="card-body">
+                    <div class="d-flex">
+                        <div class="flex-shrink-0">
+                            <i class="fas fa-question-circle fa-2x text-info"></i>
+                        </div>
+                        <div class="flex-grow-1 ms-3">
+                            <h6 class="fw-bold mb-1">Tipos de Notificação</h6>
+                            <div class="row mt-2">
+                                <div class="col-md-6">
+                                    <small class="d-block mb-1"><i class="fas fa-info-circle text-info me-2"></i>Informações gerais</small>
+                                    <small class="d-block mb-1"><i class="fas fa-check-circle text-success me-2"></i>Operações bem-sucedidas</small>
+                                    <small class="d-block mb-1"><i class="fas fa-exclamation-triangle text-warning me-2"></i>Alertas importantes</small>
+                                </div>
+                                <div class="col-md-6">
+                                    <small class="d-block mb-1"><i class="fas fa-user-plus text-primary me-2"></i>Novas matrículas</small>
+                                    <small class="d-block mb-1"><i class="fas fa-graduation-cap text-success me-2"></i>Cursos concluídos</small>
+                                    <small class="d-block"><i class="fas fa-certificate text-warning me-2"></i>Certificados gerados</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@functions {
+    string GetTimeAgo(DateTime data)
+    {
+        var diff = DateTime.UtcNow - data;
+        if (diff.TotalMinutes < 1) return "Agora mesmo";
+        if (diff.TotalMinutes < 60) return $"Há {(int)diff.TotalMinutes} minuto(s)";
+        if (diff.TotalHours < 24) return $"Há {(int)diff.TotalHours} hora(s)";
+        if (diff.TotalDays < 7) return $"Há {(int)diff.TotalDays} dia(s)";
+        return data.ToString("dd/MM/yyyy HH:mm");
+    }
+}
+
+@section Scripts {
+    <script>
+        function marcarLida(id) {
+            fetch('/Account/MarcarNotificacaoLida?id=' + id, { method: 'POST' })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        const el = document.getElementById('notificacao-' + id);
+                        el.classList.remove('bg-light', 'border-start', 'border-4', 'border-primary');
+                        const badge = el.querySelector('.badge.bg-primary');
+                        if (badge) badge.remove();
+                        const btnCheck = el.querySelector('.btn-outline-success');
+                        if (btnCheck) btnCheck.remove();
+                    }
+                });
+        }
+
+        function excluirNotificacao(id) {
+            if (!confirm('Deseja excluir esta notificação?')) return;
+            
+            fetch('/Account/ExcluirNotificacao?id=' + id, { method: 'POST' })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        const el = document.getElementById('notificacao-' + id);
+                        el.style.transition = 'all 0.3s ease-out';
+                        el.style.opacity = '0';
+                        el.style.transform = 'translateX(100px)';
+                        setTimeout(() => el.remove(), 300);
+                    }
+                });
+        }
+    </script>
+}

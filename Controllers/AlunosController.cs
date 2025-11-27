@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using PlataformaEAD.Data;
@@ -5,6 +6,7 @@ using PlataformaEAD.Models;
 
 namespace PlataformaEAD.Controllers;
 
+[Authorize] // Exige login para acessar qualquer action deste controller
 public class AlunosController : Controller
 {
     private readonly ApplicationDbContext _context;

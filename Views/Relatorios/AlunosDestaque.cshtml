@@ -1,0 +1,120 @@
+@model IEnumerable<PlataformaEAD.Services.AlunoDestaque>
+
+@{
+    ViewData["Title"] = "Alunos Destaque";
+}
+
+<div class="container-fluid py-4">
+    <!-- Header -->
+    <div class="mb-4">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a asp-action="Index">Relatórios</a></li>
+                <li class="breadcrumb-item active">Alunos Destaque</li>
+            </ol>
+        </nav>
+        <h1 class="h3 mb-1">
+            <i class="fas fa-star me-2 text-warning"></i>Alunos Destaque
+        </h1>
+        <p class="text-muted mb-0">Alunos com melhor desempenho na plataforma</p>
+    </div>
+
+    <div class="row g-4">
+        @{ var posicao = 1; }
+        @foreach (var aluno in Model)
+        {
+            var cardClass = posicao switch
+            {
+                1 => "border-warning",
+                2 => "border-secondary",
+                3 => "border-info",
+                _ => ""
+            };
+            var medalha = posicao switch
+            {
+                1 => "🥇",
+                2 => "🥈",
+                3 => "🥉",
+                _ => ""
+            };
+
+            <div class="col-md-6 col-lg-4">
+                <div class="card border-0 shadow-sm h-100 @cardClass" style="@(posicao <= 3 ? "border-width: 2px !important; border-style: solid !important;" : "")">
+                    <div class="card-body">
+                        <div class="d-flex align-items-center mb-3">
+                            <div class="position-relative">
+                                <div class="avatar-lg bg-primary">
+                                    <span class="text-white fs-4">@aluno.Nome[0]</span>
+                                </div>
+                                @if (posicao <= 3)
+                                {
+                                    <span class="position-absolute top-0 start-100 translate-middle fs-4">@medalha</span>
+                                }
+                            </div>
+                            <div class="ms-3">
+                                <h5 class="mb-0">
+                                    <a asp-controller="Alunos" asp-action="Details" asp-route-id="@aluno.AlunoId" class="text-decoration-none">
+                                        @aluno.Nome
+                                    </a>
+                                </h5>
+                                <small class="text-muted">#@posicao no ranking</small>
+                            </div>
+                        </div>
+
+                        <div class="row text-center g-2">
+                            <div class="col-4">
+                                <div class="p-2 bg-light rounded">
+                                    <h5 class="mb-0 text-primary">@aluno.TotalCursos</h5>
+                                    <small class="text-muted">Cursos</small>
+                                </div>
+                            </div>
+                            <div class="col-4">
+                                <div class="p-2 bg-light rounded">
+                                    <h5 class="mb-0 text-success">@aluno.CursosConcluidos</h5>
+                                    <small class="text-muted">Concluídos</small>
+                                </div>
+                            </div>
+                            <div class="col-4">
+                                <div class="p-2 bg-light rounded">
+                                    <h5 class="mb-0 text-warning">@aluno.MediaNotas.ToString("F1")</h5>
+                                    <small class="text-muted">Média</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            posicao++;
+        }
+
+        @if (!Model.Any())
+        {
+            <div class="col-12">
+                <div class="card border-0 shadow-sm">
+                    <div class="card-body text-center py-5">
+                        <i class="fas fa-users fa-4x text-muted mb-3"></i>
+                        <h5 class="text-muted">Nenhum dado disponível</h5>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+
+    <div class="mt-4">
+        <a asp-action="Index" class="btn btn-outline-secondary">
+            <i class="fas fa-arrow-left me-2"></i>Voltar
+        </a>
+    </div>
+</div>
+
+<style>
+    .avatar-lg {
+        width: 60px;
+        height: 60px;
+        border-radius: 15px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 600;
+    }
+</style>

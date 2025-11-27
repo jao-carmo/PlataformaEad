@@ -1,0 +1,355 @@
+@model PlataformaEAD.Models.ViewModels.RegistroViewModel
+
+@{
+    ViewData["Title"] = "Criar Conta";
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Plataforma EAD</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <style>
+        /* Estilos para Registro - Tema Escuro */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            background: #f8fafc;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            position: relative;
+            overflow-x: hidden;
+        }
+        
+        body::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: 
+                radial-gradient(circle at 80% 80%, rgba(16, 185, 129, 0.08) 0%, transparent 50%),
+                radial-gradient(circle at 20% 20%, rgba(124, 58, 237, 0.08) 0%, transparent 50%);
+            pointer-events: none;
+        }
+        
+        body::after {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-image: 
+                linear-gradient(rgba(0, 0, 0, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 0, 0, 0.03) 1px, transparent 1px);
+            background-size: 50px 50px;
+            pointer-events: none;
+        }
+        
+        .registro-container {
+            max-width: 480px;
+            width: 100%;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .registro-card {
+            background: #ffffff;
+            border-radius: 24px;
+            box-shadow: 
+                0 0 0 1px rgba(0, 0, 0, 0.05),
+                0 25px 50px -12px rgba(0, 0, 0, 0.15);
+            overflow: hidden;
+            animation: slideUp 0.6s ease-out;
+        }
+        
+        @@keyframes slideUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .registro-header {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            padding: 2rem;
+            text-align: center;
+            position: relative;
+        }
+        
+        .registro-header::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, #10b981, #7c3aed, #00d4ff);
+        }
+        
+        .registro-header .icon-wrapper {
+            width: 70px;
+            height: 70px;
+            margin: 0 auto 1rem;
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            border-radius: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 10px 40px rgba(16, 185, 129, 0.4);
+        }
+        
+        .registro-header .icon-wrapper i {
+            font-size: 2rem;
+            color: white;
+        }
+        
+        .registro-header h2 {
+            color: #ffffff;
+            font-weight: 700;
+            font-size: 1.5rem;
+            margin-bottom: 0.25rem;
+        }
+        
+        .registro-header p {
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 0.9rem;
+        }
+        
+        .registro-body {
+            padding: 2rem;
+        }
+        
+        .form-control {
+            background: #f9fafb;
+            border: 1px solid #e5e7eb;
+            border-radius: 12px;
+            color: #1f2937;
+            padding: 0.875rem 1rem 0.875rem 3rem;
+            font-size: 0.95rem;
+            transition: all 0.3s ease;
+        }
+        
+        .form-control::placeholder {
+            color: #9ca3af;
+        }
+        
+        .form-control:focus {
+            background: #ffffff;
+            border-color: #10b981;
+            box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.15);
+            color: #1f2937;
+        }
+        
+        .input-group {
+            position: relative;
+            margin-bottom: 1rem;
+        }
+        
+        .input-icon {
+            position: absolute;
+            left: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #9ca3af;
+            z-index: 5;
+        }
+        
+        .password-strength {
+            height: 4px;
+            background: #e5e7eb;
+            border-radius: 2px;
+            margin-top: 0.5rem;
+            overflow: hidden;
+        }
+        
+        .password-strength-bar {
+            height: 100%;
+            width: 0;
+            transition: all 0.3s;
+            border-radius: 2px;
+        }
+        
+        .strength-weak { background: #ef4444; width: 33%; }
+        .strength-medium { background: #f59e0b; width: 66%; }
+        .strength-strong { background: #10b981; width: 100%; }
+        
+        .btn-registro {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            border: none;
+            padding: 1rem;
+            font-weight: 600;
+            font-size: 1rem;
+            border-radius: 12px;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .btn-registro:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(16, 185, 129, 0.4);
+        }
+        
+        .alert-info {
+            background: rgba(59, 130, 246, 0.1);
+            border: 1px solid rgba(59, 130, 246, 0.3);
+            color: #2563eb;
+            border-radius: 12px;
+        }
+        
+        .alert-danger {
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            color: #dc2626;
+            border-radius: 12px;
+        }
+        
+        .text-danger {
+            color: #dc2626 !important;
+        }
+        
+        .text-muted {
+            color: #6b7280 !important;
+        }
+        
+        hr {
+            border-color: #e5e7eb;
+        }
+        
+        .text-center p {
+            color: #6b7280;
+        }
+        
+        .btn-outline-login {
+            background: transparent;
+            border: 1px solid #7c3aed;
+            color: #7c3aed;
+            border-radius: 12px;
+            padding: 0.75rem 1.5rem;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-outline-login:hover {
+            background: #7c3aed;
+            border-color: #7c3aed;
+            color: #ffffff;
+        }
+        
+        .footer-text {
+            color: #9ca3af;
+        }
+    </style>
+</head>
+<body>
+    <div class="registro-container">
+        <div class="registro-card">
+            <div class="registro-header">
+                <div class="icon-wrapper">
+                    <i class="fas fa-user-plus"></i>
+                </div>
+                <h2>Criar sua conta</h2>
+                <p>Preencha os dados abaixo para começar</p>
+            </div>
+            
+            <div class="registro-body">
+                <form asp-action="Registro" method="post" id="registroForm">
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+                    
+                    <div class="input-group">
+                        <i class="fas fa-user input-icon"></i>
+                        <input asp-for="NomeCompleto" class="form-control" placeholder="Nome completo" autofocus />
+                    </div>
+                    <span asp-validation-for="NomeCompleto" class="text-danger small d-block mb-3"></span>
+                    
+                    <div class="input-group">
+                        <i class="fas fa-envelope input-icon"></i>
+                        <input asp-for="Email" class="form-control" placeholder="Seu melhor email" />
+                    </div>
+                    <span asp-validation-for="Email" class="text-danger small d-block mb-3"></span>
+                    
+                    <div class="input-group mb-0">
+                        <i class="fas fa-lock input-icon"></i>
+                        <input asp-for="Senha" class="form-control" id="floatingSenha" placeholder="Crie uma senha" />
+                    </div>
+                    <div class="password-strength">
+                        <div class="password-strength-bar" id="strengthBar"></div>
+                    </div>
+                    <small class="text-muted mb-3 d-block">Mínimo 6 caracteres</small>
+                    <span asp-validation-for="Senha" class="text-danger small d-block mb-3"></span>
+                    
+                    <div class="input-group">
+                        <i class="fas fa-lock input-icon"></i>
+                        <input asp-for="ConfirmarSenha" class="form-control" placeholder="Confirme a senha" />
+                    </div>
+                    <span asp-validation-for="ConfirmarSenha" class="text-danger small d-block mb-3"></span>
+                    
+                    <div class="alert alert-info mb-4">
+                        <small>
+                            <i class="fas fa-info-circle me-2"></i>
+                            Ao criar uma conta, você concorda com nossos Termos de Uso e Política de Privacidade.
+                        </small>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary btn-registro w-100">
+                        <i class="fas fa-user-plus me-2"></i>Criar Conta
+                    </button>
+                </form>
+                
+                <hr class="my-4">
+                
+                <div class="text-center">
+                    <p class="mb-2">Já tem uma conta?</p>
+                    <a asp-action="Login" class="btn btn-outline-login">
+                        <i class="fas fa-sign-in-alt me-2"></i>Fazer Login
+                    </a>
+                </div>
+            </div>
+        </div>
+        
+        <div class="text-center mt-4">
+            <p class="footer-text mb-0">
+                <small>&copy; 2025 Plataforma EAD. Todos os direitos reservados.</small>
+            </p>
+        </div>
+    </div>
+    
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/lib/jquery-validation/dist/jquery.validate.min.js"></script>
+    <script src="~/lib/jquery-validation-unobtrusive/jquery.validate.unobtrusive.min.js"></script>
+    
+    <script>
+        // Indicador de força da senha
+        $('#floatingSenha').on('input', function() {
+            const senha = $(this).val();
+            const strengthBar = $('#strengthBar');
+            
+            strengthBar.removeClass('strength-weak strength-medium strength-strong');
+            
+            if (senha.length === 0) {
+                strengthBar.css('width', '0');
+            } else if (senha.length < 6) {
+                strengthBar.addClass('strength-weak');
+            } else if (senha.length < 10) {
+                strengthBar.addClass('strength-medium');
+            } else {
+                strengthBar.addClass('strength-strong');
+            }
+        });
+    </script>
+</body>
+</html>

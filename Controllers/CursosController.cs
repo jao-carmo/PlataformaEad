@@ -1,10 +1,13 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 using PlataformaEAD.Data;
 using PlataformaEAD.Models;
 
 namespace PlataformaEAD.Controllers;
 
+[Authorize] // Exige login para acessar qualquer action deste controller
 public class CursosController : Controller
 {
     private readonly ApplicationDbContext _context;
@@ -15,18 +18,34 @@ public class CursosController : Controller
     }
 
     // GET: Cursos
-    public async Task<IActionResult> Index(string searchString)
+    public async Task<IActionResult> Index(string searchString, int? categoriaId, NivelCurso? nivel, bool? ativo)
     {
         ViewData["CurrentFilter"] = searchString;
+        ViewBag.Categorias = await _context.Categorias.Where(c => c.Ativo).OrderBy(c => c.Nome).ToListAsync();
+        ViewBag.CategoriaId = categoriaId;
+        ViewBag.Nivel = nivel;
+        ViewBag.Ativo = ativo;
 
-        var cursos = from c in _context.Cursos
-                     select c;
+        var cursos = _context.Cursos
+            .Include(c => c.Categoria)
+            .Include(c => c.Matriculas)
+            .AsQueryable();
 
         if (!string.IsNullOrEmpty(searchString))
         {
             cursos = cursos.Where(c => c.Titulo.Contains(searchString) ||
-                                      (c.Descricao != null && c.Descricao.Contains(searchString)));
+                                      (c.Descricao != null && c.Descricao.Contains(searchString)) ||
+                                      (c.Instrutor != null && c.Instrutor.Contains(searchString)));
         }
+
+        if (categoriaId.HasValue)
+            cursos = cursos.Where(c => c.CategoriaId == categoriaId.Value);
+
+        if (nivel.HasValue)
+            cursos = cursos.Where(c => c.Nivel == nivel.Value);
+
+        if (ativo.HasValue)
+            cursos = cursos.Where(c => c.Ativo == ativo.Value);
 
         return View(await cursos.OrderBy(c => c.Titulo).ToListAsync());
     }
@@ -40,6 +59,7 @@ public class CursosController : Controller
         }
 
         var curso = await _context.Cursos
+            .Include(c => c.Categoria)
             .Include(c => c.Matriculas)
                 .ThenInclude(m => m.Aluno)
             .FirstOrDefaultAsync(m => m.Id == id);
@@ -53,23 +73,26 @@ public class CursosController : Controller
     }
 
     // GET: Cursos/Create
-    public IActionResult Create()
+    public async Task<IActionResult> Create()
     {
+        ViewBag.Categorias = new SelectList(await _context.Categorias.Where(c => c.Ativo).OrderBy(c => c.Nome).ToListAsync(), "Id", "Nome");
         return View();
     }
 
     // POST: Cursos/Create
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Create([Bind("Titulo,Descricao,PrecoBase,CargaHoraria")] Curso curso)
+    public async Task<IActionResult> Create([Bind("Titulo,Descricao,PrecoBase,CargaHoraria,CategoriaId,Nivel,Instrutor,NumeroModulos,Ativo")] Curso curso)
     {
         if (ModelState.IsValid)
         {
+            curso.DataCriacao = DateTime.UtcNow;
             _context.Add(curso);
             await _context.SaveChangesAsync();
             TempData["SuccessMessage"] = "Curso criado com sucesso!";
             return RedirectToAction(nameof(Index));
         }
+        ViewBag.Categorias = new SelectList(await _context.Categorias.Where(c => c.Ativo).OrderBy(c => c.Nome).ToListAsync(), "Id", "Nome", curso.CategoriaId);
         return View(curso);
     }
 
@@ -86,13 +109,14 @@ public class CursosController : Controller
         {
             return NotFound();
         }
+        ViewBag.Categorias = new SelectList(await _context.Categorias.Where(c => c.Ativo).OrderBy(c => c.Nome).ToListAsync(), "Id", "Nome", curso.CategoriaId);
         return View(curso);
     }
 
     // POST: Cursos/Edit/5
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Edit(int id, [Bind("Id,Titulo,Descricao,PrecoBase,CargaHoraria")] Curso curso)
+    public async Task<IActionResult> Edit(int id, [Bind("Id,Titulo,Descricao,PrecoBase,CargaHoraria,CategoriaId,Nivel,Instrutor,NumeroModulos,Ativo,DataCriacao")] Curso curso)
     {
         if (id != curso.Id)
         {
@@ -120,6 +144,7 @@ public class CursosController : Controller
                 }
             }
         }
+        ViewBag.Categorias = new SelectList(await _context.Categorias.Where(c => c.Ativo).OrderBy(c => c.Nome).ToListAsync(), "Id", "Nome", curso.CategoriaId);
         return View(curso);
     }
 

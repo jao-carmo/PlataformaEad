@@ -1,0 +1,191 @@
+@model PlataformaEAD.Models.Categoria
+
+@{
+    ViewData["Title"] = "Detalhes da Categoria";
+    var totalCursos = Model.Cursos?.Count ?? 0;
+    var totalAlunos = Model.Cursos?.Sum(c => c.Matriculas?.Count ?? 0) ?? 0;
+}
+
+<div class="container py-4">
+    <!-- Header -->
+    <div class="mb-4">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a asp-action="Index">Categorias</a></li>
+                <li class="breadcrumb-item active">@Model.Nome</li>
+            </ol>
+        </nav>
+    </div>
+
+    <div class="row g-4">
+        <!-- Card Principal -->
+        <div class="col-lg-4">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body text-center py-5">
+                    <div class="avatar-icon mx-auto mb-4" style="background-color: @(Model.Cor)20; color: @Model.Cor; width: 100px; height: 100px; font-size: 2.5rem;">
+                        <i class="@Model.Icone"></i>
+                    </div>
+                    <h3 class="mb-2">@Model.Nome</h3>
+                    @if (Model.Ativo)
+                    {
+                        <span class="badge bg-success-subtle text-success fs-6">
+                            <i class="fas fa-check-circle me-1"></i>Ativa
+                        </span>
+                    }
+                    else
+                    {
+                        <span class="badge bg-secondary-subtle text-secondary fs-6">
+                            <i class="fas fa-pause-circle me-1"></i>Inativa
+                        </span>
+                    }
+
+                    @if (!string.IsNullOrEmpty(Model.Descricao))
+                    {
+                        <p class="text-muted mt-3 mb-0">@Model.Descricao</p>
+                    }
+
+                    <hr class="my-4">
+
+                    <div class="row text-center">
+                        <div class="col-6">
+                            <h4 class="mb-0">@totalCursos</h4>
+                            <small class="text-muted">Cursos</small>
+                        </div>
+                        <div class="col-6">
+                            <h4 class="mb-0">@totalAlunos</h4>
+                            <small class="text-muted">Alunos</small>
+                        </div>
+                    </div>
+
+                    <hr class="my-4">
+
+                    <div class="d-grid gap-2">
+                        <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-warning">
+                            <i class="fas fa-edit me-2"></i>Editar
+                        </a>
+                        <a asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-outline-danger">
+                            <i class="fas fa-trash me-2"></i>Excluir
+                        </a>
+                    </div>
+                </div>
+                <div class="card-footer bg-transparent text-muted text-center small">
+                    <i class="fas fa-calendar me-1"></i>
+                    Criada em @Model.DataCriacao.ToLocalTime().ToString("dd/MM/yyyy")
+                </div>
+            </div>
+        </div>
+
+        <!-- Cursos da Categoria -->
+        <div class="col-lg-8">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-transparent d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">
+                        <i class="fas fa-book me-2 text-primary"></i>Cursos desta Categoria
+                    </h5>
+                    <span class="badge bg-primary">@totalCursos</span>
+                </div>
+                <div class="card-body p-0">
+                    @if (Model.Cursos?.Any() == true)
+                    {
+                        <div class="table-responsive">
+                            <table class="table table-hover mb-0">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>Curso</th>
+                                        <th class="text-center">Nível</th>
+                                        <th class="text-center">Alunos</th>
+                                        <th class="text-end">Preço</th>
+                                        <th class="text-center">Ações</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var curso in Model.Cursos)
+                                    {
+                                        var totalAlunosCurso = curso.Matriculas?.Count ?? 0;
+                                        <tr>
+                                            <td>
+                                                <div class="d-flex align-items-center">
+                                                    <div class="avatar-sm me-2" style="background: linear-gradient(135deg, @Model.Cor, @(Model.Cor)99);">
+                                                        <i class="fas fa-book-open text-white"></i>
+                                                    </div>
+                                                    <div>
+                                                        <strong>@curso.Titulo</strong>
+                                                        @if (!curso.Ativo)
+                                                        {
+                                                            <span class="badge bg-secondary ms-1">Inativo</span>
+                                                        }
+                                                        <br>
+                                                        <small class="text-muted">@curso.CargaHoraria horas</small>
+                                                    </div>
+                                                </div>
+                                            </td>
+                                            <td class="text-center">
+                                                @{
+                                                    var nivelClass = curso.Nivel switch
+                                                    {
+                                                        PlataformaEAD.Models.NivelCurso.Iniciante => "success",
+                                                        PlataformaEAD.Models.NivelCurso.Intermediario => "info",
+                                                        PlataformaEAD.Models.NivelCurso.Avancado => "warning",
+                                                        PlataformaEAD.Models.NivelCurso.Expert => "danger",
+                                                        _ => "secondary"
+                                                    };
+                                                }
+                                                <span class="badge bg-@nivelClass-subtle text-@nivelClass">@curso.Nivel</span>
+                                            </td>
+                                            <td class="text-center">
+                                                <span class="badge bg-primary-subtle text-primary">@totalAlunosCurso</span>
+                                            </td>
+                                            <td class="text-end fw-bold">
+                                                @curso.PrecoBase.ToString("C", new System.Globalization.CultureInfo("pt-BR"))
+                                            </td>
+                                            <td class="text-center">
+                                                <a asp-controller="Cursos" asp-action="Details" asp-route-id="@curso.Id" class="btn btn-sm btn-outline-primary">
+                                                    <i class="fas fa-eye"></i>
+                                                </a>
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="text-center py-5">
+                            <i class="fas fa-book-open fa-3x text-muted mb-3"></i>
+                            <h5 class="text-muted">Nenhum curso nesta categoria</h5>
+                            <a asp-controller="Cursos" asp-action="Create" class="btn btn-primary mt-2">
+                                <i class="fas fa-plus me-2"></i>Criar Curso
+                            </a>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="mt-4">
+        <a asp-action="Index" class="btn btn-outline-secondary">
+            <i class="fas fa-arrow-left me-2"></i>Voltar para Categorias
+        </a>
+    </div>
+</div>
+
+<style>
+    .avatar-icon {
+        border-radius: 20px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .avatar-sm {
+        width: 36px;
+        height: 36px;
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.85rem;
+    }
+</style>

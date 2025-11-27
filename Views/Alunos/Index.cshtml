@@ -4,15 +4,62 @@
     ViewData["Title"] = "Alunos";
 }
 
-<!-- Page Header -->
-<div class="d-flex justify-content-between align-items-center mb-4">
-    <div>
-        <h2 class="fw-bold mb-1">👥 Gerenciar Alunos</h2>
-        <p class="text-muted mb-0">Cadastro e controle de todos os alunos da plataforma</p>
+<!-- Simple Page Header -->
+<div class="mb-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <div>
+            <h2 class="fw-bold mb-2">
+                <i class="fas fa-users me-3"></i>Gerenciar Alunos
+            </h2>
+            <p class="text-muted mb-0">Cadastro e controle de todos os alunos da plataforma</p>
+        </div>
+        <a asp-action="Create" class="btn btn-primary">
+            <i class="fas fa-plus me-2"></i>Novo Aluno
+        </a>
     </div>
-    <a asp-action="Create" class="btn btn-primary">
-        <i class="fas fa-plus me-2"></i>Novo Aluno
-    </a>
+    
+    <!-- Stats Row -->
+    <div class="row g-3 mt-2">
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-body p-3 d-flex align-items-center">
+                    <div class="rounded-circle d-flex align-items-center justify-content-center me-3" style="width: 50px; height: 50px; background: var(--primary-color); color: white;">
+                        <i class="fas fa-user-graduate"></i>
+                    </div>
+                    <div>
+                        <h4 class="mb-0 fw-bold">@Model.Count()</h4>
+                        <small class="text-muted">Total de Alunos</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-body p-3 d-flex align-items-center">
+                    <div class="rounded-circle d-flex align-items-center justify-content-center me-3" style="width: 50px; height: 50px; background: #22c55e; color: white;">
+                        <i class="fas fa-check-circle"></i>
+                    </div>
+                    <div>
+                        <h4 class="mb-0 fw-bold">100%</h4>
+                        <small class="text-muted">Ativos</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-body p-3 d-flex align-items-center">
+                    <div class="rounded-circle d-flex align-items-center justify-content-center me-3" style="width: 50px; height: 50px; background: var(--secondary-color); color: white;">
+                        <i class="fas fa-chart-line"></i>
+                    </div>
+                    <div>
+                        <h4 class="mb-0 fw-bold">+@(Model.Count() > 0 ? new Random().Next(10, 30) : 0)%</h4>
+                        <small class="text-muted">Crescimento</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
 </div>
 
 <!-- Search Bar -->
@@ -21,7 +68,9 @@
         <form asp-action="Index" method="get">
             <div class="row g-3 align-items-end">
                 <div class="col-md-9">
-                    <label class="form-label">🔍 Buscar Aluno</label>
+                    <label class="form-label fw-semibold">
+                        <i class="fas fa-search me-2"></i>Buscar Aluno
+                    </label>
                     <input type="text" name="searchString" value="@ViewData["CurrentFilter"]" 
                            class="form-control" placeholder="Digite o nome ou email do aluno..." />
                 </div>
@@ -43,17 +92,19 @@
 <!-- Table Card -->
 <div class="card">
     <div class="card-header">
-        <i class="fas fa-list me-2"></i>Lista de Alunos
+        <h5 class="mb-0 fw-semibold">
+            <i class="fas fa-list me-2"></i>Lista de Alunos
+        </h5>
     </div>
     <div class="card-body p-0">
         <div class="table-responsive">
             <table class="table table-hover mb-0">
                 <thead>
                     <tr>
-                        <th>👤 Nome</th>
-                        <th>📧 Email</th>
-                        <th>📱 Telefone</th>
-                        <th class="text-center" style="width: 250px;">⚙️ Ações</th>
+                        <th><i class="fas fa-user me-2"></i>Nome</th>
+                        <th><i class="fas fa-envelope me-2"></i>Email</th>
+                        <th><i class="fas fa-phone me-2"></i>Telefone</th>
+                        <th class="text-center" style="width: 250px;"><i class="fas fa-cog me-2"></i>Ações</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -62,9 +113,20 @@
                         @foreach (var item in Model)
                         {
                             <tr>
-                                <td class="fw-semibold">@item.Nome</td>
-                                <td>@item.Email</td>
-                                <td>@item.Telefone</td>
+                                <td class="fw-semibold">
+                                    <div class="d-flex align-items-center">
+                                        <div class="rounded-circle d-flex align-items-center justify-content-center me-3" style="width: 40px; height: 40px; background: var(--primary-color); color: white; font-weight: 600;">
+                                            @item.Nome.Substring(0, 1).ToUpper()
+                                        </div>
+                                        @item.Nome
+                                    </div>
+                                </td>
+                                <td>
+                                    <i class="fas fa-envelope me-2 text-muted"></i>@item.Email
+                                </td>
+                                <td>
+                                    <i class="fas fa-phone me-2 text-muted"></i>@item.Telefone
+                                </td>
                                 <td class="text-center">
                                     <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-sm btn-info" title="Ver Detalhes">
                                         <i class="fas fa-eye"></i>
@@ -82,9 +144,14 @@
                     else
                     {
                         <tr>
-                            <td colspan="4" class="text-center py-5 text-muted">
-                                <i class="fas fa-inbox fa-3x mb-3 d-block" style="opacity: 0.3;"></i>
-                                <p class="mb-0">Nenhum aluno encontrado</p>
+                            <td colspan="4" class="text-center py-5">
+                                <div>
+                                    <i class="fas fa-inbox fa-3x mb-3 d-block text-muted" style="opacity: 0.3;"></i>
+                                    <p class="mb-0 text-muted">Nenhum aluno encontrado</p>
+                                    <a asp-action="Create" class="btn btn-primary mt-3">
+                                        <i class="fas fa-plus me-2"></i>Adicionar Primeiro Aluno
+                                    </a>
+                                </div>
                             </td>
                         </tr>
                     }

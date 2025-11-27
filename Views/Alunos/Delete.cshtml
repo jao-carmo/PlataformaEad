@@ -2,34 +2,91 @@
 
 @{
     ViewData["Title"] = "Excluir Aluno";
+    var temMatriculas = Model.Matriculas.Any();
 }
 
-<h2>Excluir Aluno</h2>
+<!-- Page Header -->
+<div class="page-header">
+    <div>
+        <h2 class="page-title">
+            <i class="fas fa-user-times me-3 text-danger"></i>Excluir Aluno
+        </h2>
+        <p class="page-subtitle">Confirmação de exclusão</p>
+    </div>
+    <div class="page-actions">
+        <a asp-action="Index" class="btn btn-outline-secondary">
+            <i class="fas fa-arrow-left"></i>Voltar
+        </a>
+    </div>
+</div>
 
-<h3 class="text-danger">Tem certeza que deseja excluir este aluno?</h3>
-<div>
-    <hr />
-    <dl class="row">
-        <dt class="col-sm-3">Nome</dt>
-        <dd class="col-sm-9">@Model.Nome</dd>
-
-        <dt class="col-sm-3">Email</dt>
-        <dd class="col-sm-9">@Model.Email</dd>
-
-        <dt class="col-sm-3">Telefone</dt>
-        <dd class="col-sm-9">@Model.Telefone</dd>
-    </dl>
-
-    @if (Model.Matriculas.Any())
-    {
-        <div class="alert alert-danger">
-            <strong>Atenção!</strong> Este aluno possui @Model.Matriculas.Count matrícula(s) e não pode ser excluído.
+<div class="row justify-content-center">
+    <div class="col-lg-6">
+        <div class="card border-danger">
+            <div class="card-header bg-danger text-white">
+                <h5 class="mb-0 fw-semibold">
+                    <i class="fas fa-exclamation-triangle me-2"></i>Confirmar Exclusão
+                </h5>
+            </div>
+            <div class="card-body text-center py-4">
+                <div class="avatar-tile mx-auto mb-4" style="width: 80px; height: 80px; font-size: 2rem; border-radius: 50%; background: rgba(239, 68, 68, 0.15); color: #ef4444;">
+                    @Model.Nome.Substring(0, 1).ToUpper()
+                </div>
+                
+                <h4 class="fw-bold mb-2">@Model.Nome</h4>
+                <p class="text-muted mb-4">
+                    @if (!string.IsNullOrEmpty(Model.Email))
+                    {
+                        <i class="fas fa-envelope me-1"></i>@Model.Email
+                    }
+                    @if (!string.IsNullOrEmpty(Model.Telefone))
+                    {
+                        <span class="mx-2">|</span>
+                        <i class="fas fa-phone me-1"></i>@Model.Telefone
+                    }
+                </p>
+                
+                @if (temMatriculas)
+                {
+                    <div class="alert alert-danger mb-4">
+                        <i class="fas fa-lock me-2"></i>
+                        <strong>Não é possível excluir!</strong>
+                        <p class="mb-0 mt-2 small">
+                            Este aluno possui <strong>@Model.Matriculas.Count matrícula(s)</strong> ativa(s). 
+                            Remova as matrículas antes de excluir o aluno.
+                        </p>
+                    </div>
+                }
+                else
+                {
+                    <div class="alert alert-warning mb-4">
+                        <i class="fas fa-exclamation-circle me-2"></i>
+                        <strong>Atenção!</strong>
+                        <p class="mb-0 mt-2 small">
+                            Esta ação não pode ser desfeita. Todos os dados deste aluno serão permanentemente removidos.
+                        </p>
+                    </div>
+                }
+                
+                <form asp-action="Delete" class="d-flex gap-3 justify-content-center">
+                    <input type="hidden" asp-for="Id" />
+                    @if (temMatriculas)
+                    {
+                        <button type="button" class="btn btn-secondary btn-lg" disabled>
+                            <i class="fas fa-lock me-2"></i>Não é possível excluir
+                        </button>
+                    }
+                    else
+                    {
+                        <button type="submit" class="btn btn-danger btn-lg">
+                            <i class="fas fa-trash"></i>Sim, Excluir Aluno
+                        </button>
+                    }
+                    <a asp-action="Index" class="btn btn-outline-secondary btn-lg">
+                        <i class="fas fa-times"></i>Cancelar
+                    </a>
+                </form>
+            </div>
         </div>
-    }
-
-    <form asp-action="Delete">
-        <input type="hidden" asp-for="Id" />
-        <button type="submit" class="btn btn-danger" @(Model.Matriculas.Any() ? "disabled" : "")>Excluir</button>
-        <a asp-action="Index" class="btn btn-secondary">Voltar</a>
-    </form>
+    </div>
 </div>

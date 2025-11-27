@@ -1,0 +1,114 @@
+@{
+    ViewData["Title"] = "Validar Certificado";
+    var codigo = ViewBag.Codigo as string;
+    var resultado = ViewBag.Resultado as string;
+    var mensagem = ViewBag.Mensagem as string;
+    var certificado = ViewBag.Certificado as PlataformaEAD.Models.Certificado;
+}
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-6">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-primary text-white text-center py-4">
+                    <i class="fas fa-search fa-3x mb-3"></i>
+                    <h3 class="mb-0">Validar Certificado</h3>
+                    <p class="mb-0 opacity-75">Verifique a autenticidade de um certificado</p>
+                </div>
+                <div class="card-body p-4">
+                    <form method="post">
+                        <div class="mb-4">
+                            <label class="form-label">Código do Certificado</label>
+                            <div class="input-group input-group-lg">
+                                <span class="input-group-text"><i class="fas fa-qrcode"></i></span>
+                                <input type="text" name="codigo" value="@codigo" class="form-control" 
+                                       placeholder="CERT-XXXXXXXX-XXXXXXXX" required />
+                            </div>
+                            <small class="text-muted">Digite o código que aparece no certificado</small>
+                        </div>
+                        <input type="hidden" name="submit" value="true" />
+                        <button type="submit" class="btn btn-primary btn-lg w-100">
+                            <i class="fas fa-search me-2"></i>Validar
+                        </button>
+                    </form>
+
+                    @if (!string.IsNullOrEmpty(resultado))
+                    {
+                        <hr class="my-4">
+
+                        @if (resultado == "valido" && certificado != null)
+                        {
+                            <div class="alert alert-success mb-4">
+                                <div class="d-flex align-items-center">
+                                    <i class="fas fa-check-circle fa-2x me-3"></i>
+                                    <div>
+                                        <h5 class="mb-0">Certificado Válido!</h5>
+                                        <small>Este certificado é autêntico e foi emitido pela PlataformaEAD.</small>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="card bg-light">
+                                <div class="card-body">
+                                    <h6 class="text-muted mb-3">Dados do Certificado</h6>
+                                    <div class="row g-3">
+                                        <div class="col-12">
+                                            <strong>Aluno:</strong>
+                                            <span class="float-end">@certificado.Aluno.Nome</span>
+                                        </div>
+                                        <div class="col-12">
+                                            <strong>Curso:</strong>
+                                            <span class="float-end">@certificado.Curso.Titulo</span>
+                                        </div>
+                                        <div class="col-12">
+                                            <strong>Carga Horária:</strong>
+                                            <span class="float-end">@certificado.CargaHoraria horas</span>
+                                        </div>
+                                        <div class="col-12">
+                                            <strong>Nota Final:</strong>
+                                            <span class="float-end badge bg-success">@certificado.NotaFinal.ToString("F1")</span>
+                                        </div>
+                                        <div class="col-12">
+                                            <strong>Emitido em:</strong>
+                                            <span class="float-end">@certificado.DataEmissao.ToLocalTime().ToString("dd/MM/yyyy")</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                        else if (resultado == "invalido" && certificado != null)
+                        {
+                            <div class="alert alert-danger mb-4">
+                                <div class="d-flex align-items-center">
+                                    <i class="fas fa-times-circle fa-2x me-3"></i>
+                                    <div>
+                                        <h5 class="mb-0">Certificado Invalidado!</h5>
+                                        <small>Este certificado foi invalidado e não é mais válido.</small>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="alert alert-warning mb-4">
+                                <div class="d-flex align-items-center">
+                                    <i class="fas fa-exclamation-triangle fa-2x me-3"></i>
+                                    <div>
+                                        <h5 class="mb-0">@mensagem</h5>
+                                        <small>Verifique se o código está correto e tente novamente.</small>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                    }
+                </div>
+            </div>
+
+            <div class="text-center mt-4">
+                <a asp-action="Index" class="btn btn-outline-secondary">
+                    <i class="fas fa-arrow-left me-2"></i>Voltar para Certificados
+                </a>
+            </div>
+        </div>
+    </div>
+</div>

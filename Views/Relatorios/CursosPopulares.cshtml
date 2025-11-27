@@ -1,0 +1,95 @@
+@model IEnumerable<PlataformaEAD.Services.CursoPopular>
+
+@{
+    ViewData["Title"] = "Cursos Populares";
+    var cultura = new System.Globalization.CultureInfo("pt-BR");
+    var maxMatriculas = Model.Any() ? Model.Max(c => c.TotalMatriculas) : 1;
+}
+
+<div class="container-fluid py-4">
+    <!-- Header -->
+    <div class="mb-4">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a asp-action="Index">Relatórios</a></li>
+                <li class="breadcrumb-item active">Cursos Populares</li>
+            </ol>
+        </nav>
+        <h1 class="h3 mb-1">
+            <i class="fas fa-trophy me-2 text-warning"></i>Cursos Mais Populares
+        </h1>
+        <p class="text-muted mb-0">Ranking dos cursos com maior número de matrículas</p>
+    </div>
+
+    <div class="card border-0 shadow-sm">
+        <div class="card-body p-0">
+            @if (Model.Any())
+            {
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th style="width: 60px;">#</th>
+                                <th>Curso</th>
+                                <th class="text-center">Matrículas</th>
+                                <th>Popularidade</th>
+                                <th class="text-center">Progresso Médio</th>
+                                <th class="text-end">Receita</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @{ var posicao = 1; }
+                            @foreach (var curso in Model)
+                            {
+                                var porcentagem = (curso.TotalMatriculas * 100.0 / maxMatriculas);
+                                var medalha = posicao switch
+                                {
+                                    1 => "🥇",
+                                    2 => "🥈",
+                                    3 => "🥉",
+                                    _ => posicao.ToString()
+                                };
+                                <tr>
+                                    <td class="text-center fs-5">@medalha</td>
+                                    <td>
+                                        <a asp-controller="Cursos" asp-action="Details" asp-route-id="@curso.CursoId" class="text-decoration-none">
+                                            <strong>@curso.Titulo</strong>
+                                        </a>
+                                    </td>
+                                    <td class="text-center">
+                                        <span class="badge bg-primary fs-6">@curso.TotalMatriculas</span>
+                                    </td>
+                                    <td>
+                                        <div class="progress" style="height: 8px;">
+                                            <div class="progress-bar bg-primary" role="progressbar" style="width: @porcentagem%"></div>
+                                        </div>
+                                    </td>
+                                    <td class="text-center">
+                                        <span class="badge bg-success-subtle text-success">@curso.MediaProgresso.ToString("F0")%</span>
+                                    </td>
+                                    <td class="text-end fw-bold">
+                                        @curso.ReceitaTotal.ToString("C", cultura)
+                                    </td>
+                                </tr>
+                                posicao++;
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+            else
+            {
+                <div class="text-center py-5">
+                    <i class="fas fa-chart-bar fa-4x text-muted mb-3"></i>
+                    <h5 class="text-muted">Nenhum dado disponível</h5>
+                </div>
+            }
+        </div>
+    </div>
+
+    <div class="mt-4">
+        <a asp-action="Index" class="btn btn-outline-secondary">
+            <i class="fas fa-arrow-left me-2"></i>Voltar
+        </a>
+    </div>
+</div>

@@ -4,44 +4,125 @@
     ViewData["Title"] = "Editar Curso";
 }
 
-<h2>Editar Curso</h2>
+<!-- Page Header -->
+<div class="page-header">
+    <div class="d-flex align-items-center gap-4">
+        <div class="avatar-tile" style="width: 60px; height: 60px; font-size: 1.5rem; border-radius: 16px; background: linear-gradient(135deg, var(--primary), var(--secondary)); color: white;">
+            <i class="fas fa-book"></i>
+        </div>
+        <div>
+            <h2 class="page-title mb-1">
+                <i class="fas fa-edit me-3 text-warning"></i>Editar Curso
+            </h2>
+            <p class="page-subtitle">Atualizando <strong>@Model.Titulo</strong></p>
+        </div>
+    </div>
+    <div class="page-actions">
+        <a asp-action="Details" asp-route-id="@Model.Id" class="btn btn-info">
+            <i class="fas fa-eye"></i>Ver Detalhes
+        </a>
+        <a asp-action="Index" class="btn btn-outline-secondary">
+            <i class="fas fa-arrow-left"></i>Voltar
+        </a>
+    </div>
+</div>
 
-<hr />
 <div class="row">
-    <div class="col-md-6">
-        <form asp-action="Edit">
-            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
-            <input type="hidden" asp-for="Id" />
-            
-            <div class="form-group mb-3">
-                <label asp-for="Titulo" class="control-label"></label>
-                <input asp-for="Titulo" class="form-control" />
-                <span asp-validation-for="Titulo" class="text-danger"></span>
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0 fw-semibold">
+                    <i class="fas fa-info-circle me-2"></i>Informações do Curso
+                </h5>
+                <span class="badge bg-warning text-dark"><i class="fas fa-edit me-1"></i>Modo Edição</span>
             </div>
-            
-            <div class="form-group mb-3">
-                <label asp-for="Descricao" class="control-label"></label>
-                <textarea asp-for="Descricao" class="form-control" rows="3"></textarea>
-                <span asp-validation-for="Descricao" class="text-danger"></span>
+            <div class="card-body">
+                <form asp-action="Edit">
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+                    <input type="hidden" asp-for="Id" />
+                    
+                    <div class="form-group mb-4">
+                        <label asp-for="Titulo" class="form-label">
+                            <i class="fas fa-heading me-2 text-muted"></i>Título do Curso <span class="text-danger">*</span>
+                        </label>
+                        <input asp-for="Titulo" class="form-control form-control-lg" />
+                        <span asp-validation-for="Titulo" class="text-danger small"></span>
+                    </div>
+                    
+                    <div class="form-group mb-4">
+                        <label asp-for="Descricao" class="form-label">
+                            <i class="fas fa-align-left me-2 text-muted"></i>Descrição
+                        </label>
+                        <textarea asp-for="Descricao" class="form-control" rows="4"></textarea>
+                        <span asp-validation-for="Descricao" class="text-danger small"></span>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group mb-4">
+                                <label asp-for="PrecoBase" class="form-label">
+                                    <i class="fas fa-dollar-sign me-2 text-muted"></i>Preço Base <span class="text-danger">*</span>
+                                </label>
+                                <div class="input-group">
+                                    <span class="input-group-text">R$</span>
+                                    <input asp-for="PrecoBase" class="form-control" type="number" step="0.01" min="0" />
+                                </div>
+                                <span asp-validation-for="PrecoBase" class="text-danger small"></span>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group mb-4">
+                                <label asp-for="CargaHoraria" class="form-label">
+                                    <i class="fas fa-clock me-2 text-muted"></i>Carga Horária <span class="text-danger">*</span>
+                                </label>
+                                <div class="input-group">
+                                    <input asp-for="CargaHoraria" class="form-control" type="number" min="1" />
+                                    <span class="input-group-text">horas</span>
+                                </div>
+                                <span asp-validation-for="CargaHoraria" class="text-danger small"></span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <hr class="my-4">
+                    
+                    <div class="d-flex gap-3">
+                        <button type="submit" class="btn btn-primary btn-lg">
+                            <i class="fas fa-save"></i>Salvar Alterações
+                        </button>
+                        <a asp-action="Index" class="btn btn-outline-secondary btn-lg">
+                            <i class="fas fa-times"></i>Cancelar
+                        </a>
+                    </div>
+                </form>
             </div>
-            
-            <div class="form-group mb-3">
-                <label asp-for="PrecoBase" class="control-label"></label>
-                <input asp-for="PrecoBase" class="form-control" type="number" step="0.01" />
-                <span asp-validation-for="PrecoBase" class="text-danger"></span>
+        </div>
+    </div>
+    
+    <div class="col-lg-4">
+        <div class="card border-info mb-4">
+            <div class="card-body">
+                <h6 class="fw-semibold mb-3">
+                    <i class="fas fa-info-circle me-2 text-info"></i>Informação
+                </h6>
+                <p class="text-muted small mb-0">
+                    Alterar o preço base não afeta matrículas já existentes. 
+                    O novo valor será aplicado apenas em novas matrículas.
+                </p>
             </div>
-            
-            <div class="form-group mb-3">
-                <label asp-for="CargaHoraria" class="control-label"></label>
-                <input asp-for="CargaHoraria" class="form-control" type="number" />
-                <span asp-validation-for="CargaHoraria" class="text-danger"></span>
+        </div>
+        
+        <div class="card border-warning">
+            <div class="card-body">
+                <h6 class="fw-semibold mb-3">
+                    <i class="fas fa-exclamation-triangle me-2 text-warning"></i>Atenção
+                </h6>
+                <p class="text-muted small mb-0">
+                    As alterações serão salvas imediatamente. 
+                    Verifique os dados antes de confirmar.
+                </p>
             </div>
-            
-            <div class="form-group">
-                <input type="submit" value="Salvar" class="btn btn-primary" />
-                <a asp-action="Index" class="btn btn-secondary">Voltar</a>
-            </div>
-        </form>
+        </div>
     </div>
 </div>
 

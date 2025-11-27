@@ -1,0 +1,114 @@
+@model PlataformaEAD.Models.Categoria
+
+@{
+    ViewData["Title"] = "Editar Categoria";
+}
+
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <!-- Header -->
+            <div class="mb-4">
+                <nav aria-label="breadcrumb">
+                    <ol class="breadcrumb">
+                        <li class="breadcrumb-item"><a asp-action="Index">Categorias</a></li>
+                        <li class="breadcrumb-item active">Editar</li>
+                    </ol>
+                </nav>
+                <h1 class="h3 mb-1">
+                    <i class="fas fa-edit me-2 text-warning"></i>Editar Categoria
+                </h1>
+                <p class="text-muted">Atualize os dados da categoria <strong>@Model.Nome</strong></p>
+            </div>
+
+            <div class="card border-0 shadow-sm">
+                <div class="card-body p-4">
+                    <form asp-action="Edit">
+                        <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+                        <input type="hidden" asp-for="Id" />
+                        <input type="hidden" asp-for="DataCriacao" />
+                        
+                        <div class="row g-3">
+                            <!-- Nome -->
+                            <div class="col-12">
+                                <label asp-for="Nome" class="form-label">
+                                    <i class="fas fa-tag me-2 text-muted"></i>Nome da Categoria <span class="text-danger">*</span>
+                                </label>
+                                <input asp-for="Nome" class="form-control form-control-lg" />
+                                <span asp-validation-for="Nome" class="text-danger small"></span>
+                            </div>
+
+                            <!-- Descrição -->
+                            <div class="col-12">
+                                <label asp-for="Descricao" class="form-label">
+                                    <i class="fas fa-align-left me-2 text-muted"></i>Descrição
+                                </label>
+                                <textarea asp-for="Descricao" class="form-control" rows="3"></textarea>
+                                <span asp-validation-for="Descricao" class="text-danger small"></span>
+                            </div>
+
+                            <!-- Ícone -->
+                            <div class="col-md-6">
+                                <label asp-for="Icone" class="form-label">
+                                    <i class="fas fa-icons me-2 text-muted"></i>Ícone (FontAwesome)
+                                </label>
+                                <div class="input-group">
+                                    <span class="input-group-text" id="icone-preview"><i class="@Model.Icone"></i></span>
+                                    <input asp-for="Icone" class="form-control" id="iconeInput" />
+                                </div>
+                                <span asp-validation-for="Icone" class="text-danger small"></span>
+                            </div>
+
+                            <!-- Cor -->
+                            <div class="col-md-6">
+                                <label asp-for="Cor" class="form-label">
+                                    <i class="fas fa-palette me-2 text-muted"></i>Cor
+                                </label>
+                                <div class="input-group">
+                                    <input type="color" asp-for="Cor" class="form-control form-control-color" style="width: 60px;" />
+                                    <input type="text" class="form-control" id="corHex" value="@Model.Cor" readonly />
+                                </div>
+                                <span asp-validation-for="Cor" class="text-danger small"></span>
+                            </div>
+
+                            <!-- Ativo -->
+                            <div class="col-12">
+                                <div class="form-check form-switch">
+                                    <input asp-for="Ativo" class="form-check-input" type="checkbox" />
+                                    <label asp-for="Ativo" class="form-check-label">
+                                        <i class="fas fa-check-circle me-2 text-success"></i>Categoria Ativa
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <hr class="my-4">
+
+                        <div class="d-flex justify-content-between">
+                            <a asp-action="Index" class="btn btn-outline-secondary">
+                                <i class="fas fa-arrow-left me-2"></i>Voltar
+                            </a>
+                            <button type="submit" class="btn btn-warning">
+                                <i class="fas fa-save me-2"></i>Salvar Alterações
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+    <script>
+        document.getElementById('iconeInput').addEventListener('input', function() {
+            const preview = document.querySelector('#icone-preview i');
+            preview.className = this.value || 'fas fa-folder';
+        });
+
+        document.querySelector('input[type="color"]').addEventListener('input', function() {
+            document.getElementById('corHex').value = this.value;
+        });
+    </script>
+}

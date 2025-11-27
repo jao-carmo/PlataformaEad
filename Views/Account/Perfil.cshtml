@@ -1,0 +1,169 @@
+@model PlataformaEAD.Models.ViewModels.PerfilViewModel
+@{
+    ViewData["Title"] = "Meu Perfil";
+}
+
+<div class="container-fluid py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <!-- Header -->
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h2 class="fw-bold mb-1">
+                        <i class="fas fa-user-circle text-primary me-2"></i>Meu Perfil
+                    </h2>
+                    <p class="text-muted mb-0">Gerencie suas informações pessoais</p>
+                </div>
+            </div>
+
+            <div class="row">
+                <!-- Sidebar com info do usuário -->
+                <div class="col-md-4 mb-4">
+                    <div class="card shadow-sm border-0 text-center">
+                        <div class="card-body py-5">
+                            <div class="avatar-xl mx-auto mb-4">
+                                <div class="avatar-circle bg-primary text-white" style="width: 100px; height: 100px; font-size: 2.5rem; line-height: 100px; border-radius: 50%; margin: 0 auto;">
+                                    @Model.NomeCompleto.Substring(0, 1).ToUpper()
+                                </div>
+                            </div>
+                            <h5 class="fw-bold mb-1">@Model.NomeCompleto</h5>
+                            <p class="text-muted mb-3">@Model.Email</p>
+                            
+                            <div class="mb-3">
+                                @if (Model.Ativo)
+                                {
+                                    <span class="badge bg-success-subtle text-success">
+                                        <i class="fas fa-check-circle me-1"></i>Conta Ativa
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-danger-subtle text-danger">
+                                        <i class="fas fa-times-circle me-1"></i>Conta Inativa
+                                    </span>
+                                }
+                            </div>
+
+                            <p class="text-muted small mb-0">
+                                <i class="fas fa-calendar-alt me-1"></i>
+                                Membro desde @Model.DataCriacao.ToString("dd/MM/yyyy")
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Links rápidos -->
+                    <div class="card shadow-sm border-0 mt-3">
+                        <div class="card-body p-0">
+                            <div class="list-group list-group-flush">
+                                <a asp-action="AlterarSenha" class="list-group-item list-group-item-action d-flex align-items-center">
+                                    <i class="fas fa-key text-warning me-3"></i>
+                                    <div>
+                                        <strong>Alterar Senha</strong>
+                                        <small class="text-muted d-block">Atualize sua senha de acesso</small>
+                                    </div>
+                                    <i class="fas fa-chevron-right ms-auto text-muted"></i>
+                                </a>
+                                <a asp-action="Configuracoes" class="list-group-item list-group-item-action d-flex align-items-center">
+                                    <i class="fas fa-cog text-primary me-3"></i>
+                                    <div>
+                                        <strong>Configurações</strong>
+                                        <small class="text-muted d-block">Preferências e notificações</small>
+                                    </div>
+                                    <i class="fas fa-chevron-right ms-auto text-muted"></i>
+                                </a>
+                                <a asp-action="Notificacoes" class="list-group-item list-group-item-action d-flex align-items-center">
+                                    <i class="fas fa-bell text-info me-3"></i>
+                                    <div>
+                                        <strong>Notificações</strong>
+                                        <small class="text-muted d-block">Veja suas notificações</small>
+                                    </div>
+                                    <i class="fas fa-chevron-right ms-auto text-muted"></i>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Formulário de edição -->
+                <div class="col-md-8">
+                    <div class="card shadow-sm border-0">
+                        <div class="card-header bg-white py-3">
+                            <h5 class="mb-0">
+                                <i class="fas fa-edit text-primary me-2"></i>Editar Informações
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <form asp-action="Perfil" method="post">
+                                <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+                                <div class="mb-4">
+                                    <label asp-for="NomeCompleto" class="form-label fw-semibold">
+                                        <i class="fas fa-user text-muted me-1"></i>Nome Completo
+                                    </label>
+                                    <input asp-for="NomeCompleto" class="form-control form-control-lg" placeholder="Digite seu nome completo" />
+                                    <span asp-validation-for="NomeCompleto" class="text-danger small"></span>
+                                </div>
+
+                                <div class="mb-4">
+                                    <label asp-for="Email" class="form-label fw-semibold">
+                                        <i class="fas fa-envelope text-muted me-1"></i>Email
+                                    </label>
+                                    <input asp-for="Email" class="form-control form-control-lg" placeholder="Digite seu email" />
+                                    <span asp-validation-for="Email" class="text-danger small"></span>
+                                </div>
+
+                                <div class="row mb-4">
+                                    <div class="col-md-6">
+                                        <label class="form-label fw-semibold">
+                                            <i class="fas fa-calendar text-muted me-1"></i>Data de Cadastro
+                                        </label>
+                                        <input type="text" class="form-control" value="@Model.DataCriacao.ToString("dd/MM/yyyy HH:mm")" readonly disabled />
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label fw-semibold">
+                                            <i class="fas fa-toggle-on text-muted me-1"></i>Status
+                                        </label>
+                                        <input type="text" class="form-control" value="@(Model.Ativo ? "Ativo" : "Inativo")" readonly disabled />
+                                    </div>
+                                </div>
+
+                                <hr class="my-4" />
+
+                                <div class="d-flex gap-2">
+                                    <button type="submit" class="btn btn-primary btn-lg px-4">
+                                        <i class="fas fa-save me-2"></i>Salvar Alterações
+                                    </button>
+                                    <a asp-action="AlterarSenha" class="btn btn-outline-warning btn-lg px-4">
+                                        <i class="fas fa-key me-2"></i>Alterar Senha
+                                    </a>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+
+                    <!-- Card de segurança -->
+                    <div class="card shadow-sm border-0 mt-4 border-start border-4 border-info">
+                        <div class="card-body">
+                            <div class="d-flex">
+                                <div class="flex-shrink-0">
+                                    <i class="fas fa-shield-alt fa-2x text-info"></i>
+                                </div>
+                                <div class="flex-grow-1 ms-3">
+                                    <h6 class="fw-bold mb-1">Dica de Segurança</h6>
+                                    <p class="text-muted small mb-0">
+                                        Mantenha seus dados sempre atualizados e use uma senha forte com pelo menos 8 caracteres, 
+                                        incluindo letras maiúsculas, minúsculas, números e símbolos.
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{ await Html.RenderPartialAsync("_ValidationScriptsPartial"); }
+}

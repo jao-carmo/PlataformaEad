@@ -1,0 +1,111 @@
+@model IEnumerable<PlataformaEAD.Models.Categoria>
+
+@{
+    ViewData["Title"] = "Categorias";
+}
+
+<div class="container-fluid py-4">
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="h3 mb-1">
+                <i class="fas fa-tags me-2 text-primary"></i>Categorias
+            </h1>
+            <p class="text-muted mb-0">Gerencie as categorias de cursos da plataforma</p>
+        </div>
+        <a asp-action="Create" class="btn btn-primary">
+            <i class="fas fa-plus me-2"></i>Nova Categoria
+        </a>
+    </div>
+
+    <!-- Cards de Categorias -->
+    <div class="row g-4">
+        @foreach (var categoria in Model)
+        {
+            var totalCursos = categoria.Cursos?.Count ?? 0;
+            <div class="col-md-6 col-lg-4 col-xl-3">
+                <div class="card h-100 border-0 shadow-sm hover-lift">
+                    <div class="card-body">
+                        <div class="d-flex align-items-center mb-3">
+                            <div class="avatar-icon me-3" style="background-color: @(categoria.Cor)20; color: @categoria.Cor;">
+                                <i class="@categoria.Icone"></i>
+                            </div>
+                            <div class="flex-grow-1">
+                                <h5 class="card-title mb-0">@categoria.Nome</h5>
+                                @if (categoria.Ativo)
+                                {
+                                    <span class="badge bg-success-subtle text-success">Ativa</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-secondary-subtle text-secondary">Inativa</span>
+                                }
+                            </div>
+                        </div>
+
+                        @if (!string.IsNullOrEmpty(categoria.Descricao))
+                        {
+                            <p class="card-text text-muted small mb-3">
+                                @(categoria.Descricao.Length > 100 ? categoria.Descricao.Substring(0, 100) + "..." : categoria.Descricao)
+                            </p>
+                        }
+
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="text-muted small">
+                                <i class="fas fa-book me-1"></i>@totalCursos curso(s)
+                            </span>
+                            <div class="btn-group btn-group-sm">
+                                <a asp-action="Details" asp-route-id="@categoria.Id" class="btn btn-outline-primary" title="Detalhes">
+                                    <i class="fas fa-eye"></i>
+                                </a>
+                                <a asp-action="Edit" asp-route-id="@categoria.Id" class="btn btn-outline-warning" title="Editar">
+                                    <i class="fas fa-edit"></i>
+                                </a>
+                                <a asp-action="Delete" asp-route-id="@categoria.Id" class="btn btn-outline-danger" title="Excluir">
+                                    <i class="fas fa-trash"></i>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+
+        @if (!Model.Any())
+        {
+            <div class="col-12">
+                <div class="card border-0 shadow-sm">
+                    <div class="card-body text-center py-5">
+                        <i class="fas fa-folder-open fa-4x text-muted mb-3"></i>
+                        <h5 class="text-muted">Nenhuma categoria cadastrada</h5>
+                        <p class="text-muted">Comece criando sua primeira categoria de cursos.</p>
+                        <a asp-action="Create" class="btn btn-primary">
+                            <i class="fas fa-plus me-2"></i>Criar Categoria
+                        </a>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+</div>
+
+<style>
+    .avatar-icon {
+        width: 50px;
+        height: 50px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.25rem;
+    }
+
+    .hover-lift {
+        transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .hover-lift:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 20px rgba(0,0,0,0.1) !important;
+    }
+</style>

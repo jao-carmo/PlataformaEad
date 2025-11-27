@@ -1,8 +1,8 @@
-# 📚 Plataforma EAD - Sistema de Matrículas
+# Plataforma EAD - Sistema de Matrículas
 
 Sistema completo de gerenciamento de matrículas de alunos em cursos para uma plataforma EAD (Educação a Distância), desenvolvido com **ASP.NET Core MVC**, **Entity Framework Core** e **PostgreSQL**.
 
-## 🎯 Características Principais
+## Características Principais
 
 ### Modelo de Dados N:N com Carga
 - **Relacionamento Muitos-para-Muitos** entre Alunos e Cursos
@@ -15,20 +15,20 @@ Sistema completo de gerenciamento de matrículas de alunos em cursos para uma pl
 
 ### Entidades
 
-#### 👨‍🎓 Aluno
+#### Aluno
 - Id (PK)
 - Nome (obrigatório)
 - Email (único, opcional)
 - Telefone (opcional)
 
-#### 📖 Curso
+#### Curso
 - Id (PK)
 - Título (obrigatório)
 - Descrição (opcional)
 - Preço Base (decimal 18,2)
 - Carga Horária (int)
 
-#### ✅ Matrícula
+#### Matrícula
 - **Chave Composta**: AlunoId + CursoId
 - Data (timestamp with time zone - UTC)
 - Preço Pago (decimal 18,2)
@@ -36,15 +36,16 @@ Sistema completo de gerenciamento de matrículas de alunos em cursos para uma pl
 - Progresso (0-100%)
 - Nota Final (0-10, opcional)
 
-## 🔧 Tecnologias Utilizadas
+## Tecnologias Utilizadas
 
 - **ASP.NET Core 9.0 MVC**
 - **Entity Framework Core 9.0**
 - **Npgsql.EntityFrameworkCore.PostgreSQL 9.0.4**
 - **PostgreSQL** (banco de dados)
 - **Bootstrap 5** (interface)
+- **Font Awesome 6** (ícones)
 
-## ⚙️ Configurações do EF Core
+## Configurações do EF Core
 
 ### Mapeamento com Fluent API
 
@@ -71,23 +72,23 @@ entity.HasOne(m => m.Aluno)
 - **Salvamento**: `DateTime.UtcNow`
 - **Exibição**: `.ToLocalTime()` para conversão ao timezone local
 
-## 📋 Funcionalidades
+## Funcionalidades
 
 ### CRUD Completo
 
-✅ **Alunos**
+**Alunos**
 - Criar, Editar, Excluir, Listar e Detalhes
 - Busca por nome ou email
 - Validação de email único
 - Proteção: não permite excluir aluno com matrículas
 
-✅ **Cursos**
+**Cursos**
 - Criar, Editar, Excluir, Listar e Detalhes
 - Busca por título ou descrição
 - Validações de preço e carga horária
 - Proteção: não permite excluir curso com matrículas
 
-✅ **Matrículas**
+**Matrículas**
 - Criar matrícula selecionando múltiplos cursos
 - Editar informações de matrícula individual
 - Excluir matrícula
@@ -95,28 +96,28 @@ entity.HasOne(m => m.Aluno)
 
 ### Validações de Negócio
 
-✅ **Preços**
+**Preços**
 - PreçoPago ≥ 0
 - Formato decimal com 2 casas
 
-✅ **Progresso**
+**Progresso**
 - Valor entre 0 e 100
 - Exibição com barra de progresso visual
 
-✅ **Nota Final**
+**Nota Final**
 - Valor entre 0 e 10 (opcional)
 - Formato decimal com 2 casas
 
-✅ **Status**
+**Status**
 - **Regra crítica**: Para marcar como "Concluído", o progresso DEVE ser 100%
 - Validação no servidor (controller)
 - Feedback visual para o usuário
 
-✅ **Seleção de Cursos**
+**Seleção de Cursos**
 - Não permite criar matrícula sem selecionar cursos
 - Verifica duplicidade de matrícula (aluno + curso)
 
-## 🚀 Como Executar
+## Como Executar
 
 ### 1. Pré-requisitos
 
@@ -187,24 +188,25 @@ PlataformaEAD/
 └── appsettings.json
 ```
 
-## 🎨 Interface do Usuário
+## Interface do Usuário
 
 - **Bootstrap 5** para design responsivo
+- **Font Awesome 6** para ícones consistentes
 - **Alerts contextuais** (sucesso, erro, info)
 - **Badges coloridos** para status de matrícula
 - **Progress bars** para visualização de progresso
 - **Formulários validados** com feedback em tempo real
 - **Busca integrada** em listagens
 
-## 🔒 Segurança e Integridade
+## Segurança e Integridade
 
-✅ **Anti-Forgery Tokens** em todos os formulários
-✅ **Validação server-side** de todos os dados
-✅ **DeleteBehavior.Restrict** para preservar histórico
-✅ **Validação de chave única** em emails
-✅ **Validação de duplicidade** em matrículas
+- **Anti-Forgery Tokens** em todos os formulários
+- **Validação server-side** de todos os dados
+- **DeleteBehavior.Restrict** para preservar histórico
+- **Validação de chave única** em emails
+- **Validação de duplicidade** em matrículas
 
-## 📊 Decisões Técnicas
+## Decisões Técnicas
 
 ### Por que UTC?
 - Timestamps armazenados em UTC (`timestamp with time zone`)
@@ -221,7 +223,7 @@ PlataformaEAD/
 - Performance otimizada para consultas
 - Garante unicidade da matrícula
 
-## 🧪 Testando a Aplicação
+## Testando a Aplicação
 
 ### Fluxo de Teste Recomendado
 
@@ -239,7 +241,7 @@ PlataformaEAD/
    - Alterar progresso e status
    - Adicionar nota final
 
-## 📝 Notas de Implementação
+## Notas de Implementação
 
 ### Formato de Data
 - **Banco**: `timestamp with time zone` (UTC)
@@ -256,7 +258,7 @@ PlataformaEAD/
 - **C#**: `enum StatusMatricula`
 - **View**: `Html.GetEnumSelectList<StatusMatricula>()`
 
-## 🤝 Contribuindo
+## Contribuindo
 
 Este é um projeto educacional. Sinta-se livre para:
 - Clonar e modificar
@@ -265,10 +267,10 @@ Este é um projeto educacional. Sinta-se livre para:
 - Implementar autenticação
 - Adicionar relatórios
 
-## 📄 Licença
+## Licença
 
 Projeto de estudo - uso livre para fins educacionais.
 
 ---
 
-**Desenvolvido com ❤️ usando ASP.NET Core MVC + EF Core + PostgreSQL**
+**Desenvolvido com ASP.NET Core MVC + EF Core + PostgreSQL**

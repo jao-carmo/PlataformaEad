@@ -1,54 +1,98 @@
 @model PlataformaEAD.Models.Matricula
+@using System.Globalization
 
 @{
     ViewData["Title"] = "Excluir Matrícula";
+    var cultura = CultureInfo.GetCultureInfo("pt-BR");
 }
 
-<h2>Excluir Matrícula</h2>
+<div class="page-header">
+    <div>
+        <h2 class="page-title text-danger">
+            <i class="fas fa-trash"></i>Excluir Matrícula
+        </h2>
+        <p class="page-subtitle">Confirme a exclusão da matrícula. Esta ação não pode ser desfeita.</p>
+    </div>
+    <div class="page-actions">
+        <a asp-action="Index" class="btn btn-outline-secondary">
+            <i class="fas fa-arrow-left"></i>Voltar
+        </a>
+    </div>
+</div>
 
-<h3 class="text-danger">Tem certeza que deseja excluir esta matrícula?</h3>
-<div>
-    <hr />
-    <dl class="row">
-        <dt class="col-sm-3">Aluno</dt>
-        <dd class="col-sm-9">@Model.Aluno.Nome</dd>
+<div class="card">
+    <div class="card-body p-4">
+        <div class="alert alert-danger mb-4">
+            <i class="fas fa-exclamation-triangle me-2"></i>
+            <strong>Atenção!</strong> Tem certeza que deseja excluir esta matrícula? Esta ação não pode ser desfeita.
+        </div>
+        <div class="row g-3 mb-4">
+            <div class="col-md-6">
+                <div class="card bg-light">
+                    <div class="card-body">
+                        <h6 class="text-muted mb-2"><i class="fas fa-user me-2"></i>Aluno</h6>
+                        <strong>@Model.Aluno.Nome</strong>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="card bg-light">
+                    <div class="card-body">
+                        <h6 class="text-muted mb-2"><i class="fas fa-book me-2"></i>Curso</h6>
+                        <strong>@Model.Curso.Titulo</strong>
+                    </div>
+                </div>
+            </div>
+        </div>
 
-        <dt class="col-sm-3">Curso</dt>
-        <dd class="col-sm-9">@Model.Curso.Titulo</dd>
+        <dl class="row">
+            <dt class="col-sm-4"><i class="fas fa-calendar me-2"></i>Data da matrícula</dt>
+            <dd class="col-sm-8">@Model.Data.ToLocalTime().ToString("dd/MM/yyyy", cultura)</dd>
 
-        <dt class="col-sm-3">Data</dt>
-        <dd class="col-sm-9">@Model.Data.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</dd>
+            <dt class="col-sm-4"><i class="fas fa-dollar-sign me-2"></i>Preço pago</dt>
+            <dd class="col-sm-8">@Model.PrecoPago.ToString("C", cultura)</dd>
 
-        <dt class="col-sm-3">Preço Pago</dt>
-        <dd class="col-sm-9">@Model.PrecoPago.ToString("C")</dd>
+            <dt class="col-sm-4"><i class="fas fa-flag me-2"></i>Status</dt>
+            <dd class="col-sm-8">
+                @if (Model.Status == PlataformaEAD.Models.StatusMatricula.Ativo)
+                {
+                    <span class="badge bg-info">Ativo</span>
+                }
+                else if (Model.Status == PlataformaEAD.Models.StatusMatricula.Concluido)
+                {
+                    <span class="badge bg-success">Concluído</span>
+                }
+                else
+                {
+                    <span class="badge bg-danger">Cancelado</span>
+                }
+            </dd>
 
-        <dt class="col-sm-3">Status</dt>
-        <dd class="col-sm-9">
-            @if (Model.Status == PlataformaEAD.Models.StatusMatricula.Ativo)
-            {
-                <span class="badge bg-success">Ativo</span>
-            }
-            else if (Model.Status == PlataformaEAD.Models.StatusMatricula.Concluido)
-            {
-                <span class="badge bg-primary">Concluído</span>
-            }
-            else
-            {
-                <span class="badge bg-danger">Cancelado</span>
-            }
-        </dd>
+            <dt class="col-sm-4"><i class="fas fa-chart-line me-2"></i>Progresso</dt>
+            <dd class="col-sm-8">
+                <div class="d-flex align-items-center gap-2">
+                    <div class="progress flex-grow-1" style="max-width: 200px;">
+                        <div class="progress-bar bg-info" role="progressbar" style="width: @Model.Progresso%"></div>
+                    </div>
+                    <span>@Model.Progresso%</span>
+                </div>
+            </dd>
 
-        <dt class="col-sm-3">Progresso</dt>
-        <dd class="col-sm-9">@Model.Progresso%</dd>
+            <dt class="col-sm-4"><i class="fas fa-star me-2"></i>Nota final</dt>
+            <dd class="col-sm-8">@(Model.NotaFinal?.ToString("0.0", cultura) ?? "-")</dd>
+        </dl>
 
-        <dt class="col-sm-3">Nota Final</dt>
-        <dd class="col-sm-9">@(Model.NotaFinal?.ToString("0.00") ?? "-")</dd>
-    </dl>
-
-    <form asp-action="Delete">
-        <input type="hidden" name="alunoId" value="@Model.AlunoId" />
-        <input type="hidden" name="cursoId" value="@Model.CursoId" />
-        <button type="submit" class="btn btn-danger">Excluir</button>
-        <a asp-action="Index" class="btn btn-secondary">Voltar</a>
-    </form>
+        <form asp-action="Delete">
+            <input type="hidden" name="alunoId" value="@Model.AlunoId" />
+            <input type="hidden" name="cursoId" value="@Model.CursoId" />
+            <div class="d-flex gap-3 mt-4">
+                <button type="submit" class="btn btn-danger">
+                    <i class="fas fa-trash me-2"></i>Confirmar exclusão
+                </button>
+                <a asp-action="Index" class="btn btn-outline-secondary">
+                    <i class="fas fa-times me-2"></i>Cancelar
+                </a>
+            </div>
+        </form>
+    </div>
 </div>

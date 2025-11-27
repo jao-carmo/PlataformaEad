@@ -1,0 +1,80 @@
+@model PlataformaEAD.Models.Categoria
+
+@{
+    ViewData["Title"] = "Excluir Categoria";
+    var totalCursos = Model.Cursos?.Count ?? 0;
+}
+
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-6">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body text-center py-5">
+                    @if (totalCursos > 0)
+                    {
+                        <div class="text-danger mb-4">
+                            <i class="fas fa-exclamation-circle fa-4x"></i>
+                        </div>
+                        <h3 class="mb-3">Não é possível excluir</h3>
+                        <p class="text-muted mb-4">
+                            A categoria <strong>@Model.Nome</strong> possui 
+                            <span class="badge bg-danger">@totalCursos curso(s)</span> vinculado(s).
+                        </p>
+                        <p class="text-muted">
+                            Remova os cursos desta categoria antes de excluí-la.
+                        </p>
+                        <a asp-action="Index" class="btn btn-secondary">
+                            <i class="fas fa-arrow-left me-2"></i>Voltar
+                        </a>
+                    }
+                    else
+                    {
+                        <div class="text-warning mb-4">
+                            <i class="fas fa-exclamation-triangle fa-4x"></i>
+                        </div>
+                        <h3 class="mb-3">Confirmar Exclusão</h3>
+                        
+                        <div class="card bg-light mb-4">
+                            <div class="card-body">
+                                <div class="avatar-icon mx-auto mb-3" style="background-color: @(Model.Cor)20; color: @Model.Cor; width: 60px; height: 60px; font-size: 1.5rem;">
+                                    <i class="@Model.Icone"></i>
+                                </div>
+                                <h5 class="mb-1">@Model.Nome</h5>
+                                @if (!string.IsNullOrEmpty(Model.Descricao))
+                                {
+                                    <p class="text-muted small mb-0">@Model.Descricao</p>
+                                }
+                            </div>
+                        </div>
+
+                        <p class="text-muted mb-4">
+                            Tem certeza que deseja excluir esta categoria?
+                            <br><strong class="text-danger">Esta ação não pode ser desfeita.</strong>
+                        </p>
+
+                        <form asp-action="Delete" class="d-inline">
+                            <input type="hidden" asp-for="Id" />
+                            <div class="d-flex justify-content-center gap-3">
+                                <a asp-action="Index" class="btn btn-outline-secondary">
+                                    <i class="fas fa-times me-2"></i>Cancelar
+                                </a>
+                                <button type="submit" class="btn btn-danger">
+                                    <i class="fas fa-trash me-2"></i>Sim, Excluir
+                                </button>
+                            </div>
+                        </form>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .avatar-icon {
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+</style>

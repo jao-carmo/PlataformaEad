@@ -1,0 +1,178 @@
+@model IEnumerable<PlataformaEAD.Models.Certificado>
+
+@{
+    ViewData["Title"] = "Certificados";
+    var alunos = ViewBag.Alunos as List<PlataformaEAD.Models.Aluno>;
+    var cursos = ViewBag.Cursos as List<PlataformaEAD.Models.Curso>;
+}
+
+<div class="container-fluid py-4">
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="h3 mb-1">
+                <i class="fas fa-certificate me-2 text-warning"></i>Certificados
+            </h1>
+            <p class="text-muted mb-0">Gerencie os certificados emitidos pela plataforma</p>
+        </div>
+        <div class="d-flex gap-2">
+            <a asp-action="Validar" class="btn btn-outline-primary">
+                <i class="fas fa-search me-2"></i>Validar Certificado
+            </a>
+            <a asp-action="Gerar" class="btn btn-primary">
+                <i class="fas fa-plus me-2"></i>Gerar Certificado
+            </a>
+        </div>
+    </div>
+
+    <!-- Filtros -->
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-body">
+            <form method="get" class="row g-3 align-items-end">
+                <div class="col-md-4">
+                    <label class="form-label small text-muted">Buscar</label>
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="fas fa-search"></i></span>
+                        <input type="text" name="searchString" value="@ViewBag.SearchString" class="form-control" placeholder="Nome, curso ou código..." />
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label small text-muted">Aluno</label>
+                    <select name="alunoId" class="form-select">
+                        <option value="">Todos os alunos</option>
+                        @if (alunos != null)
+                        {
+                            @foreach (var aluno in alunos)
+                            {
+                                <option value="@aluno.Id">@aluno.Nome</option>
+                            }
+                        }
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label small text-muted">Curso</label>
+                    <select name="cursoId" class="form-select">
+                        <option value="">Todos os cursos</option>
+                        @if (cursos != null)
+                        {
+                            @foreach (var curso in cursos)
+                            {
+                                <option value="@curso.Id">@curso.Titulo</option>
+                            }
+                        }
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="fas fa-filter me-2"></i>Filtrar
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Lista de Certificados -->
+    <div class="card border-0 shadow-sm">
+        <div class="card-body p-0">
+            @if (Model.Any())
+            {
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Código</th>
+                                <th>Aluno</th>
+                                <th>Curso</th>
+                                <th class="text-center">Nota</th>
+                                <th class="text-center">Carga Horária</th>
+                                <th class="text-center">Data Emissão</th>
+                                <th class="text-center">Status</th>
+                                <th class="text-center">Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var certificado in Model)
+                            {
+                                <tr>
+                                    <td>
+                                        <code class="text-primary">@certificado.Codigo</code>
+                                    </td>
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                            <div class="avatar-sm bg-primary me-2">
+                                                <span class="text-white">@certificado.Aluno.Nome[0]</span>
+                                            </div>
+                                            <span>@certificado.Aluno.Nome</span>
+                                        </div>
+                                    </td>
+                                    <td>@certificado.Curso.Titulo</td>
+                                    <td class="text-center">
+                                        @{
+                                            var notaClass = certificado.NotaFinal >= 8 ? "success" : 
+                                                           certificado.NotaFinal >= 6 ? "warning" : "danger";
+                                        }
+                                        <span class="badge bg-@notaClass-subtle text-@notaClass">
+                                            @certificado.NotaFinal.ToString("F1")
+                                        </span>
+                                    </td>
+                                    <td class="text-center">@certificado.CargaHoraria h</td>
+                                    <td class="text-center">
+                                        @certificado.DataEmissao.ToLocalTime().ToString("dd/MM/yyyy")
+                                    </td>
+                                    <td class="text-center">
+                                        @if (certificado.Valido)
+                                        {
+                                            <span class="badge bg-success-subtle text-success">
+                                                <i class="fas fa-check-circle me-1"></i>Válido
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-danger-subtle text-danger">
+                                                <i class="fas fa-times-circle me-1"></i>Invalidado
+                                            </span>
+                                        }
+                                    </td>
+                                    <td class="text-center">
+                                        <div class="btn-group btn-group-sm">
+                                            <a asp-action="Details" asp-route-id="@certificado.Id" class="btn btn-outline-primary" title="Detalhes">
+                                                <i class="fas fa-eye"></i>
+                                            </a>
+                                            <a asp-action="Visualizar" asp-route-id="@certificado.Id" class="btn btn-outline-warning" title="Visualizar Certificado">
+                                                <i class="fas fa-file-pdf"></i>
+                                            </a>
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+            else
+            {
+                <div class="text-center py-5">
+                    <i class="fas fa-certificate fa-4x text-muted mb-3"></i>
+                    <h5 class="text-muted">Nenhum certificado encontrado</h5>
+                    <p class="text-muted">Gere certificados para alunos que concluíram cursos.</p>
+                    <a asp-action="Gerar" class="btn btn-primary">
+                        <i class="fas fa-plus me-2"></i>Gerar Certificado
+                    </a>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+<style>
+    .avatar-sm {
+        width: 32px;
+        height: 32px;
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.85rem;
+        font-weight: 600;
+    }
+</style>

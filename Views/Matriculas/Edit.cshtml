@@ -1,70 +1,329 @@
 @model PlataformaEAD.Models.ViewModels.EditarMatriculaViewModel
+@using System.Globalization
 
 @{
     ViewData["Title"] = "Editar Matrícula";
+    var cultura = CultureInfo.GetCultureInfo("pt-BR");
+    var isCancelado = Model.Status == PlataformaEAD.Models.StatusMatricula.Cancelado;
+    var isConcluido = Model.Status == PlataformaEAD.Models.StatusMatricula.Concluido;
+    var desconto = Model.PrecoOriginal > 0 ? Math.Round((1 - (Model.PrecoPago / Model.PrecoOriginal)) * 100, 1) : 0;
 }
 
-<h2>Editar Matrícula</h2>
+<div class="page-header">
+    <div>
+        <h2 class="page-title">
+            <i class="fas fa-edit"></i>Editar Matrícula
+        </h2>
+        <p class="page-subtitle">Atualize status, progresso, nota e preço da matrícula.</p>
+    </div>
+    <div class="page-actions">
+        <a asp-action="Index" class="btn btn-outline-secondary">
+            <i class="fas fa-arrow-left"></i>Voltar
+        </a>
+    </div>
+</div>
 
-<hr />
 <div class="row">
-    <div class="col-md-6">
-        <form asp-action="Edit">
-            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
-            <input type="hidden" asp-for="AlunoId" />
-            <input type="hidden" asp-for="CursoId" />
-            
-            <div class="form-group mb-3">
-                <label class="control-label">Aluno</label>
-                <input type="text" value="@Model.AlunoNome" class="form-control" readonly />
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0 fw-semibold">
+                    <i class="fas fa-graduation-cap me-2"></i>Dados da Matrícula
+                </h5>
+                @if (isCancelado)
+                {
+                    <span class="badge bg-danger"><i class="fas fa-ban me-1"></i>Cancelada</span>
+                }
+                else if (isConcluido)
+                {
+                    <span class="badge bg-success"><i class="fas fa-check me-1"></i>Concluída</span>
+                }
+                else
+                {
+                    <span class="badge bg-info"><i class="fas fa-play me-1"></i>Em Andamento</span>
+                }
             </div>
-            
-            <div class="form-group mb-3">
-                <label class="control-label">Curso</label>
-                <input type="text" value="@Model.CursoTitulo" class="form-control" readonly />
+            <div class="card-body p-4">
+                <!-- Informações fixas -->
+                <div class="row g-4 mb-4">
+                    <div class="col-md-4">
+                        <div class="d-flex align-items-center gap-3">
+                            <div class="avatar-tile">
+                                @Model.AlunoNome.Substring(0, 1).ToUpper()
+                            </div>
+                            <div>
+                                <small class="text-muted d-block">Aluno</small>
+                                <strong>@Model.AlunoNome</strong>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="d-flex align-items-center gap-3">
+                            <div class="avatar-tile" style="background: linear-gradient(135deg, var(--primary), var(--secondary)); color: white;">
+                                <i class="fas fa-book"></i>
+                            </div>
+                            <div>
+                                <small class="text-muted d-block">Curso</small>
+                                <strong>@Model.CursoTitulo</strong>
+                                <small class="text-muted d-block">@Model.CargaHoraria horas</small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="d-flex align-items-center gap-3">
+                            <div class="avatar-tile" style="background: rgba(34, 197, 94, 0.15); color: #047857;">
+                                <i class="fas fa-calendar"></i>
+                            </div>
+                            <div>
+                                <small class="text-muted d-block">Data da Matrícula</small>
+                                <strong>@Model.Data.ToLocalTime().ToString("dd/MM/yyyy", cultura)</strong>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                @if (isCancelado)
+                {
+                    <div class="alert alert-danger mb-4">
+                        <i class="fas fa-exclamation-triangle me-2"></i>
+                        <strong>Matrícula Cancelada.</strong> Para editar os dados, primeiro altere o status para "Ativo".
+                    </div>
+                }
+
+                <form asp-action="Edit" id="formEdit">
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+                    <input type="hidden" asp-for="AlunoId" />
+                    <input type="hidden" asp-for="CursoId" />
+                    
+                    <div class="row g-4">
+                        <!-- Status -->
+                        <div class="col-md-6">
+                            <label asp-for="Status" class="form-label">
+                                <i class="fas fa-flag me-2 text-muted"></i>Status <span class="text-danger">*</span>
+                            </label>
+                            <select asp-for="Status" class="form-select" asp-items="Html.GetEnumSelectList<PlataformaEAD.Models.StatusMatricula>()" 
+                                    onchange="onStatusChange(this.value)"></select>
+                            <span asp-validation-for="Status" class="text-danger small"></span>
+                        </div>
+                        
+                        <!-- Preço Pago -->
+                        <div class="col-md-6">
+                            <label asp-for="PrecoPago" class="form-label">
+                                <i class="fas fa-dollar-sign me-2 text-muted"></i>Preço Pago
+                            </label>
+                            <div class="input-group">
+                                <span class="input-group-text">R$</span>
+                                @if (isCancelado)
+                                {
+                                    <input asp-for="PrecoPago" class="form-control" type="number" step="0.01" min="0" disabled />
+                                }
+                                else
+                                {
+                                    <input asp-for="PrecoPago" class="form-control" type="number" step="0.01" min="0" />
+                                }
+                            </div>
+                            <span asp-validation-for="PrecoPago" class="text-danger small"></span>
+                            @if (desconto > 0)
+                            {
+                                <small class="text-success"><i class="fas fa-tag me-1"></i>Desconto de @desconto% aplicado (Original: @Model.PrecoOriginal.ToString("C", cultura))</small>
+                            }
+                        </div>
+                        
+                        <!-- Progresso com Slider -->
+                        <div class="col-12">
+                            <label asp-for="Progresso" class="form-label">
+                                <i class="fas fa-chart-line me-2 text-muted"></i>Progresso
+                            </label>
+                            <div class="d-flex align-items-center gap-3">
+                                @if (isCancelado)
+                                {
+                                    <input type="range" class="form-range flex-grow-1" id="progressoSlider" min="0" max="100" step="5" 
+                                           value="@Model.Progresso" onchange="updateProgresso(this.value)" disabled />
+                                }
+                                else
+                                {
+                                    <input type="range" class="form-range flex-grow-1" id="progressoSlider" min="0" max="100" step="5" 
+                                           value="@Model.Progresso" onchange="updateProgresso(this.value)" />
+                                }
+                                <div class="input-group" style="width: 120px;">
+                                    @if (isCancelado)
+                                    {
+                                        <input asp-for="Progresso" class="form-control text-center" type="number" min="0" max="100" 
+                                               onchange="updateSlider(this.value)" disabled />
+                                    }
+                                    else
+                                    {
+                                        <input asp-for="Progresso" class="form-control text-center" type="number" min="0" max="100" 
+                                               onchange="updateSlider(this.value)" />
+                                    }
+                                    <span class="input-group-text">%</span>
+                                </div>
+                            </div>
+                            <div class="progress mt-2" style="height: 10px;">
+                                <div class="progress-bar" id="progressBar" role="progressbar" style="width: @Model.Progresso%"></div>
+                            </div>
+                            <span asp-validation-for="Progresso" class="text-danger small"></span>
+                        </div>
+                        
+                        <!-- Nota Final -->
+                        <div class="col-md-6">
+                            <label asp-for="NotaFinal" class="form-label">
+                                <i class="fas fa-star me-2 text-muted"></i>Nota Final (0-10)
+                            </label>
+                            @{
+                                bool canEditNota = !isCancelado && Model.Progresso >= 100;
+                            }
+                            @if (canEditNota)
+                            {
+                                <input asp-for="NotaFinal" class="form-control" type="number" step="0.1" min="0" max="10" id="notaFinal" />
+                            }
+                            else
+                            {
+                                <input asp-for="NotaFinal" class="form-control" type="number" step="0.1" min="0" max="10" id="notaFinal" disabled 
+                                       placeholder="@(Model.Progresso < 100 ? "Disponível com 100% de progresso" : "")" />
+                            }
+                            <span asp-validation-for="NotaFinal" class="text-danger small"></span>
+                            @if (Model.Progresso < 100 && !isCancelado)
+                            {
+                                <small class="text-muted"><i class="fas fa-info-circle me-1"></i>Nota só pode ser definida com progresso 100%</small>
+                            }
+                        </div>
+                    </div>
+                    
+                    <hr class="my-4">
+                    
+                    <!-- Regras de Negócio -->
+                    <div class="alert alert-light border mb-4">
+                        <h6 class="fw-semibold mb-2"><i class="fas fa-gavel me-2"></i>Regras de Negócio</h6>
+                        <ul class="mb-0 small">
+                            <li><strong>Concluído:</strong> Requer progresso = 100% e nota final obrigatória</li>
+                            <li><strong>Cancelado:</strong> Bloqueia edição de progresso e nota</li>
+                            <li><strong>Nota Final:</strong> Só pode ser definida quando progresso = 100%</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="d-flex gap-3">
+                        <button type="submit" class="btn btn-primary btn-lg">
+                            <i class="fas fa-save me-2"></i>Salvar Alterações
+                        </button>
+                        <a asp-action="Index" class="btn btn-outline-secondary btn-lg">
+                            <i class="fas fa-times me-2"></i>Cancelar
+                        </a>
+                    </div>
+                </form>
             </div>
-            
-            <div class="form-group mb-3">
-                <label class="control-label">Data da Matrícula</label>
-                <input type="text" value="@Model.Data.ToLocalTime().ToString("dd/MM/yyyy HH:mm")" class="form-control" readonly />
+        </div>
+    </div>
+    
+    <div class="col-lg-4">
+        <!-- Card de Resumo -->
+        <div class="card sticky-top" style="top: 100px;">
+            <div class="card-body text-center">
+                <div class="mb-3">
+                    @{
+                        var progressColor = Model.Progresso < 30 ? "#ef4444" : 
+                                            Model.Progresso < 70 ? "#f59e0b" : 
+                                            Model.Progresso < 100 ? "#3b82f6" : "#22c55e";
+                    }
+                    <div style="width: 120px; height: 120px; margin: 0 auto; position: relative;">
+                        <svg viewBox="0 0 36 36" style="transform: rotate(-90deg);">
+                            <path d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
+                                  fill="none" stroke="#e5e7eb" stroke-width="3"/>
+                            <path id="progressCircle" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
+                                  fill="none" stroke="@progressColor" stroke-width="3"
+                                  stroke-dasharray="@Model.Progresso, 100"/>
+                        </svg>
+                        <div style="position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;">
+                            <span class="fs-4 fw-bold" id="progressText">@Model.Progresso%</span>
+                        </div>
+                    </div>
+                </div>
+                <h5 class="fw-semibold">Progresso do Curso</h5>
+                <p class="text-muted small mb-0">
+                    @if (Model.Progresso == 100)
+                    {
+                        <span class="text-success"><i class="fas fa-check-circle me-1"></i>Curso completado!</span>
+                    }
+                    else
+                    {
+                        <span>Faltam @(100 - Model.Progresso)% para concluir</span>
+                    }
+                </p>
             </div>
-            
-            <div class="form-group mb-3">
-                <label asp-for="PrecoPago" class="control-label">Preço Pago</label>
-                <input asp-for="PrecoPago" class="form-control" type="number" step="0.01" />
-                <span asp-validation-for="PrecoPago" class="text-danger"></span>
-            </div>
-            
-            <div class="form-group mb-3">
-                <label asp-for="Status" class="control-label">Status</label>
-                <select asp-for="Status" class="form-select" asp-items="Html.GetEnumSelectList<PlataformaEAD.Models.StatusMatricula>()"></select>
-                <span asp-validation-for="Status" class="text-danger"></span>
-            </div>
-            
-            <div class="form-group mb-3">
-                <label asp-for="Progresso" class="control-label">Progresso (%)</label>
-                <input asp-for="Progresso" class="form-control" type="number" min="0" max="100" />
-                <span asp-validation-for="Progresso" class="text-danger"></span>
-            </div>
-            
-            <div class="form-group mb-3">
-                <label asp-for="NotaFinal" class="control-label">Nota Final (0-10)</label>
-                <input asp-for="NotaFinal" class="form-control" type="number" step="0.01" min="0" max="10" />
-                <span asp-validation-for="NotaFinal" class="text-danger"></span>
-            </div>
-            
-            <div class="alert alert-warning">
-                <strong>Atenção:</strong> Para marcar como <strong>Concluído</strong>, o progresso deve ser <strong>100%</strong>.
-            </div>
-            
-            <div class="form-group">
-                <input type="submit" value="Salvar" class="btn btn-primary" />
-                <a asp-action="Index" class="btn btn-secondary">Voltar</a>
-            </div>
-        </form>
+        </div>
     </div>
 </div>
 
 @section Scripts {
     @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+    <script>
+        function updateProgresso(value) {
+            document.getElementById('Progresso').value = value;
+            updateProgressBar(value);
+            toggleNotaFinal(value);
+        }
+        
+        function updateSlider(value) {
+            document.getElementById('progressoSlider').value = value;
+            updateProgressBar(value);
+            toggleNotaFinal(value);
+        }
+        
+        function updateProgressBar(value) {
+            var bar = document.getElementById('progressBar');
+            var circle = document.getElementById('progressCircle');
+            var text = document.getElementById('progressText');
+            
+            bar.style.width = value + '%';
+            text.textContent = value + '%';
+            
+            // Atualizar cor
+            var color = value < 30 ? '#ef4444' : value < 70 ? '#f59e0b' : value < 100 ? '#3b82f6' : '#22c55e';
+            bar.style.background = color;
+            circle.setAttribute('stroke', color);
+            circle.setAttribute('stroke-dasharray', value + ', 100');
+            
+            // Atualizar classe do progress bar
+            bar.className = 'progress-bar';
+            if (value < 30) bar.classList.add('bg-danger');
+            else if (value < 70) bar.classList.add('bg-warning');
+            else if (value < 100) bar.classList.add('bg-info');
+            else bar.classList.add('bg-success');
+        }
+        
+        function toggleNotaFinal(progresso) {
+            var notaInput = document.getElementById('notaFinal');
+            var status = document.getElementById('Status').value;
+            
+            if (progresso >= 100 && status !== 'Cancelado') {
+                notaInput.disabled = false;
+                notaInput.placeholder = 'Digite a nota';
+            } else {
+                notaInput.disabled = true;
+                notaInput.placeholder = 'Disponível com 100% de progresso';
+            }
+        }
+        
+        function onStatusChange(status) {
+            var isCancelado = status === 'Cancelado';
+            var progresso = document.getElementById('Progresso').value;
+            
+            document.getElementById('progressoSlider').disabled = isCancelado;
+            document.getElementById('Progresso').disabled = isCancelado;
+            document.getElementById('PrecoPago').disabled = isCancelado;
+            
+            toggleNotaFinal(progresso);
+            
+            // Se marcar como Concluído, definir progresso para 100
+            if (status === 'Concluido') {
+                updateProgresso(100);
+                document.getElementById('progressoSlider').value = 100;
+            }
+        }
+        
+        // Inicializar
+        document.addEventListener('DOMContentLoaded', function() {
+            updateProgressBar(@Model.Progresso);
+        });
+    </script>
 }

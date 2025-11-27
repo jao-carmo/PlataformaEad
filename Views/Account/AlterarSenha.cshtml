@@ -1,0 +1,180 @@
+@model PlataformaEAD.Models.ViewModels.AlterarSenhaViewModel
+@{
+    ViewData["Title"] = "Alterar Senha";
+}
+
+<div class="container-fluid py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-6">
+            <!-- Header -->
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h2 class="fw-bold mb-1">
+                        <i class="fas fa-key text-warning me-2"></i>Alterar Senha
+                    </h2>
+                    <p class="text-muted mb-0">Atualize sua senha de acesso</p>
+                </div>
+                <a asp-action="Perfil" class="btn btn-outline-secondary">
+                    <i class="fas fa-arrow-left me-2"></i>Voltar ao Perfil
+                </a>
+            </div>
+
+            <div class="card shadow-sm border-0">
+                <div class="card-body p-4">
+                    <form asp-action="AlterarSenha" method="post">
+                        <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+                        <!-- Senha Atual -->
+                        <div class="mb-4">
+                            <label asp-for="SenhaAtual" class="form-label fw-semibold">
+                                <i class="fas fa-lock text-muted me-1"></i>Senha Atual
+                            </label>
+                            <div class="input-group">
+                                <input asp-for="SenhaAtual" type="password" class="form-control form-control-lg" id="senhaAtual" placeholder="Digite sua senha atual" />
+                                <button class="btn btn-outline-secondary" type="button" onclick="togglePassword('senhaAtual')">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                            </div>
+                            <span asp-validation-for="SenhaAtual" class="text-danger small"></span>
+                        </div>
+
+                        <hr class="my-4" />
+
+                        <!-- Nova Senha -->
+                        <div class="mb-4">
+                            <label asp-for="NovaSenha" class="form-label fw-semibold">
+                                <i class="fas fa-lock text-muted me-1"></i>Nova Senha
+                            </label>
+                            <div class="input-group">
+                                <input asp-for="NovaSenha" type="password" class="form-control form-control-lg" id="novaSenha" placeholder="Digite a nova senha" />
+                                <button class="btn btn-outline-secondary" type="button" onclick="togglePassword('novaSenha')">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                            </div>
+                            <span asp-validation-for="NovaSenha" class="text-danger small"></span>
+                            
+                            <!-- Indicador de força da senha -->
+                            <div class="mt-2">
+                                <div class="progress" style="height: 5px;">
+                                    <div class="progress-bar" id="passwordStrength" role="progressbar" style="width: 0%;"></div>
+                                </div>
+                                <small class="text-muted" id="passwordStrengthText">A senha deve ter pelo menos 6 caracteres</small>
+                            </div>
+                        </div>
+
+                        <!-- Confirmar Nova Senha -->
+                        <div class="mb-4">
+                            <label asp-for="ConfirmarNovaSenha" class="form-label fw-semibold">
+                                <i class="fas fa-lock text-muted me-1"></i>Confirmar Nova Senha
+                            </label>
+                            <div class="input-group">
+                                <input asp-for="ConfirmarNovaSenha" type="password" class="form-control form-control-lg" id="confirmarSenha" placeholder="Confirme a nova senha" />
+                                <button class="btn btn-outline-secondary" type="button" onclick="togglePassword('confirmarSenha')">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                            </div>
+                            <span asp-validation-for="ConfirmarNovaSenha" class="text-danger small"></span>
+                            <div id="passwordMatch" class="small mt-1"></div>
+                        </div>
+
+                        <hr class="my-4" />
+
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-warning btn-lg px-4">
+                                <i class="fas fa-save me-2"></i>Alterar Senha
+                            </button>
+                            <a asp-action="Perfil" class="btn btn-outline-secondary btn-lg px-4">
+                                <i class="fas fa-times me-2"></i>Cancelar
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Card de dicas -->
+            <div class="card shadow-sm border-0 mt-4 border-start border-4 border-warning">
+                <div class="card-body">
+                    <h6 class="fw-bold mb-3">
+                        <i class="fas fa-lightbulb text-warning me-2"></i>Dicas para uma senha segura
+                    </h6>
+                    <ul class="mb-0 ps-3">
+                        <li class="mb-2"><small>Use pelo menos 8 caracteres</small></li>
+                        <li class="mb-2"><small>Combine letras maiúsculas e minúsculas</small></li>
+                        <li class="mb-2"><small>Inclua números e símbolos (!@@#$%)</small></li>
+                        <li class="mb-2"><small>Evite informações pessoais como nome ou data de nascimento</small></li>
+                        <li><small>Não use a mesma senha em outros sites</small></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{ await Html.RenderPartialAsync("_ValidationScriptsPartial"); }
+    
+    <script>
+        function togglePassword(inputId) {
+            const input = document.getElementById(inputId);
+            const btn = input.nextElementSibling;
+            const icon = btn.querySelector('i');
+            
+            if (input.type === 'password') {
+                input.type = 'text';
+                icon.classList.remove('fa-eye');
+                icon.classList.add('fa-eye-slash');
+            } else {
+                input.type = 'password';
+                icon.classList.remove('fa-eye-slash');
+                icon.classList.add('fa-eye');
+            }
+        }
+
+        // Verificar força da senha
+        document.getElementById('novaSenha').addEventListener('input', function() {
+            const password = this.value;
+            const strengthBar = document.getElementById('passwordStrength');
+            const strengthText = document.getElementById('passwordStrengthText');
+            
+            let strength = 0;
+            
+            if (password.length >= 6) strength += 20;
+            if (password.length >= 8) strength += 20;
+            if (/[a-z]/.test(password)) strength += 15;
+            if (/[A-Z]/.test(password)) strength += 15;
+            if (/[0-9]/.test(password)) strength += 15;
+            if (/[^a-zA-Z0-9]/.test(password)) strength += 15;
+            
+            strengthBar.style.width = strength + '%';
+            
+            if (strength < 40) {
+                strengthBar.className = 'progress-bar bg-danger';
+                strengthText.textContent = 'Senha fraca';
+                strengthText.className = 'text-danger small';
+            } else if (strength < 70) {
+                strengthBar.className = 'progress-bar bg-warning';
+                strengthText.textContent = 'Senha razoável';
+                strengthText.className = 'text-warning small';
+            } else {
+                strengthBar.className = 'progress-bar bg-success';
+                strengthText.textContent = 'Senha forte';
+                strengthText.className = 'text-success small';
+            }
+        });
+
+        // Verificar se senhas conferem
+        document.getElementById('confirmarSenha').addEventListener('input', function() {
+            const novaSenha = document.getElementById('novaSenha').value;
+            const confirmar = this.value;
+            const matchDiv = document.getElementById('passwordMatch');
+            
+            if (confirmar.length === 0) {
+                matchDiv.innerHTML = '';
+            } else if (novaSenha === confirmar) {
+                matchDiv.innerHTML = '<i class="fas fa-check-circle text-success"></i> <span class="text-success">As senhas conferem</span>';
+            } else {
+                matchDiv.innerHTML = '<i class="fas fa-times-circle text-danger"></i> <span class="text-danger">As senhas não conferem</span>';
+            }
+        });
+    </script>
+}

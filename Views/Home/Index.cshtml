@@ -1,215 +1,307 @@
-﻿@{
+@using System.Globalization
+@{
     ViewData["Title"] = "Dashboard";
+    var totalAlunos = ViewBag.TotalAlunos is int alunos ? alunos : 0;
+    var totalCursos = ViewBag.TotalCursos is int cursos ? cursos : 0;
+    var totalMatriculasAtivas = ViewBag.TotalMatriculas is int matAtivas ? matAtivas : 0;
+    var totalMatriculas = ViewBag.TotalMatriculasGeral is int matTotal ? matTotal : 0;
+    var matriculasConcluidas = ViewBag.MatriculasConcluidas is int concluidas ? concluidas : 0;
+    var taxaConclusao = totalMatriculas > 0 ? Math.Round((double)matriculasConcluidas / totalMatriculas * 100, 1) : 0;
+    var cursosPorAluno = totalAlunos > 0 ? Math.Round((double)totalMatriculas / totalAlunos, 1) : 0;
+    var alunosPorCurso = totalCursos > 0 ? Math.Round((double)totalMatriculas / totalCursos, 1) : 0;
+    var taxaConclusaoPercent = taxaConclusao.ToString(CultureInfo.InvariantCulture);
+    var cursosPorAlunoPercent = Math.Min(cursosPorAluno * 25, 100).ToString(CultureInfo.InvariantCulture);
 }
 
-<!-- Hero Section -->
-<div class="mb-5">
-    <div class="card shadow-custom" style="background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%); border: none;">
-        <div class="card-body text-white p-5">
-            <h1 class="display-4 fw-bold mb-3">📚 Bem-vindo à Plataforma EAD</h1>
-            <p class="lead mb-0">Sistema completo de gerenciamento de cursos e matrículas online</p>
-        </div>
-    </div>
-</div>
-
-<!-- Stats Cards -->
-<div class="row g-4 mb-5">
-    <div class="col-lg-4 col-md-6">
-        <div class="card hover-lift" style="border-left: 4px solid #6366f1;">
-            <div class="card-body">
-                <div class="d-flex justify-content-between align-items-center">
-                    <div>
-                        <p class="text-muted mb-1 text-uppercase" style="font-size: 0.875rem; font-weight: 600;">Total de Alunos</p>
-                        <h2 class="fw-bold mb-0" style="color: #6366f1;">@ViewBag.TotalAlunos</h2>
-                        <small class="text-muted">Alunos cadastrados</small>
-                    </div>
-                    <div class="rounded-circle d-flex align-items-center justify-content-center" 
-                         style="width: 60px; height: 60px; background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);">
-                        <span style="font-size: 2rem;">👥</span>
-                    </div>
-                </div>
-                <a asp-controller="Alunos" asp-action="Index" class="btn btn-primary btn-sm mt-3 w-100">
-                    Gerenciar Alunos →
+<div class="card hero-card mb-5 p-5">
+    <div class="row align-items-center g-4">
+        <div class="col-lg-8 text-lg-start text-center">
+            <span class="badge bg-light text-dark mb-3">Visão Geral</span>
+            <h1 class="display-6 fw-semibold mb-3">Bem-vindo à Plataforma EAD</h1>
+            <p class="text-balance mb-4" style="max-width: 520px; margin-inline: auto; opacity: 0.9;">
+                Acompanhe indicadores, matrículas e desempenho em tempo real em uma interface leve e moderna.
+            </p>
+            <div class="d-flex flex-wrap gap-3 justify-content-lg-start justify-content-center">
+                <a asp-controller="Matriculas" asp-action="Create" class="btn btn-light">
+                    <i class="fas fa-plus-circle"></i>Nova Matrícula
+                </a>
+                <a asp-controller="Matriculas" asp-action="Index" class="btn btn-outline-secondary">
+                    <i class="fas fa-chart-simple"></i>Gerenciar matrículas
                 </a>
             </div>
         </div>
-    </div>
-
-    <div class="col-lg-4 col-md-6">
-        <div class="card hover-lift" style="border-left: 4px solid #8b5cf6;">
-            <div class="card-body">
-                <div class="d-flex justify-content-between align-items-center">
-                    <div>
-                        <p class="text-muted mb-1 text-uppercase" style="font-size: 0.875rem; font-weight: 600;">Total de Cursos</p>
-                        <h2 class="fw-bold mb-0" style="color: #8b5cf6;">@ViewBag.TotalCursos</h2>
-                        <small class="text-muted">Cursos disponíveis</small>
+        <div class="col-lg-4">
+            <div class="card bg-white text-start text-dark border-0" style="border-radius: var(--radius-lg); box-shadow: var(--shadow);">
+                <div class="card-body">
+                    <h6 class="text-muted mb-3">Resumo rápido</h6>
+                    <div class="d-flex align-items-center justify-content-between mb-3">
+                        <div>
+                            <span class="text-muted d-block">Alunos ativos</span>
+                            <strong class="fs-4">@totalAlunos</strong>
+                        </div>
+                        <span class="badge text-dark" style="background: var(--primary-soft);">@totalCursos cursos</span>
                     </div>
-                    <div class="rounded-circle d-flex align-items-center justify-content-center" 
-                         style="width: 60px; height: 60px; background: linear-gradient(135deg, #8b5cf6 0%, #ec4899 100%);">
-                        <span style="font-size: 2rem;">📖</span>
+                    <div class="d-flex align-items-center justify-content-between mb-3">
+                        <div>
+                            <span class="text-muted d-block">Matrículas em andamento</span>
+                            <strong class="fs-4">@totalMatriculasAtivas</strong>
+                        </div>
+                        <span class="badge bg-success">@taxaConclusao% concluídas</span>
                     </div>
-                </div>
-                <a asp-controller="Cursos" asp-action="Index" class="btn btn-primary btn-sm mt-3 w-100">
-                    Gerenciar Cursos →
-                </a>
-            </div>
-        </div>
-    </div>
-
-    <div class="col-lg-4 col-md-6">
-        <div class="card hover-lift" style="border-left: 4px solid #ec4899;">
-            <div class="card-body">
-                <div class="d-flex justify-content-between align-items-center">
-                    <div>
-                        <p class="text-muted mb-1 text-uppercase" style="font-size: 0.875rem; font-weight: 600;">Matrículas Ativas</p>
-                        <h2 class="fw-bold mb-0" style="color: #ec4899;">@ViewBag.TotalMatriculas</h2>
-                        <small class="text-muted">De @ViewBag.TotalMatriculasGeral no total</small>
-                    </div>
-                    <div class="rounded-circle d-flex align-items-center justify-content-center" 
-                         style="width: 60px; height: 60px; background: linear-gradient(135deg, #ec4899 0%, #f43f5e 100%);">
-                        <span style="font-size: 2rem;">✏️</span>
+                    <div class="bg-light rounded-3 p-3">
+                        <div class="d-flex justify-content-between">
+                            <span class="text-muted">Carga média</span>
+                            <strong>@cursosPorAluno cursos/aluno</strong>
+                        </div>
+                        <div class="d-flex justify-content-between mt-2">
+                            <span class="text-muted">Engajamento</span>
+                            <strong>@alunosPorCurso alunos/curso</strong>
+                        </div>
                     </div>
                 </div>
-                <a asp-controller="Matriculas" asp-action="Index" class="btn btn-primary btn-sm mt-3 w-100">
-                    Gerenciar Matrículas →
-                </a>
             </div>
         </div>
     </div>
 </div>
 
-<!-- Additional Stats Row -->
-<div class="row g-4 mb-5">
-    <div class="col-lg-3 col-md-6">
-        <div class="card text-center" style="background: linear-gradient(135deg, #10b981 0%, #059669 100%); color: white; border: none;">
-            <div class="card-body">
-                <div style="font-size: 2.5rem; margin-bottom: 0.5rem;">✅</div>
-                <h3 class="fw-bold mb-1">@ViewBag.MatriculasConcluidas</h3>
-                <p class="mb-0 small">Matrículas Concluídas</p>
+<div class="row g-4 mb-4">
+    <div class="col-xxl-3 col-md-6">
+        <div class="card h-100 p-4">
+            <div class="stat-card">
+                <span class="stat-icon"><i class="fas fa-users"></i></span>
+                <div>
+                    <p class="stat-label mb-1">Alunos cadastrados</p>
+                    <span class="stat-value">@totalAlunos</span>
+                </div>
             </div>
         </div>
     </div>
-    
-    <div class="col-lg-3 col-md-6">
-        <div class="card text-center" style="background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%); color: white; border: none;">
-            <div class="card-body">
-                <div style="font-size: 2.5rem; margin-bottom: 0.5rem;">📊</div>
-                <h3 class="fw-bold mb-1">@(ViewBag.TotalMatriculasGeral > 0 ? Math.Round((double)ViewBag.MatriculasConcluidas / ViewBag.TotalMatriculasGeral * 100, 1) : 0)%</h3>
-                <p class="mb-0 small">Taxa de Conclusão</p>
+    <div class="col-xxl-3 col-md-6">
+        <div class="card h-100 p-4">
+            <div class="stat-card">
+                <span class="stat-icon"><i class="fas fa-book"></i></span>
+                <div>
+                    <p class="stat-label mb-1">Cursos disponíveis</p>
+                    <span class="stat-value">@totalCursos</span>
+                </div>
             </div>
         </div>
     </div>
-    
-    <div class="col-lg-3 col-md-6">
-        <div class="card text-center" style="background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%); color: white; border: none;">
-            <div class="card-body">
-                <div style="font-size: 2.5rem; margin-bottom: 0.5rem;">📚</div>
-                <h3 class="fw-bold mb-1">@(ViewBag.TotalCursos > 0 && ViewBag.TotalAlunos > 0 ? Math.Round((double)ViewBag.TotalMatriculasGeral / ViewBag.TotalAlunos, 1) : 0)</h3>
-                <p class="mb-0 small">Média de Cursos/Aluno</p>
+    <div class="col-xxl-3 col-md-6">
+        <div class="card h-100 p-4">
+            <div class="stat-card">
+                <span class="stat-icon"><i class="fas fa-clipboard-check"></i></span>
+                <div>
+                    <p class="stat-label mb-1">Matrículas totais</p>
+                    <span class="stat-value">@totalMatriculas</span>
+                </div>
             </div>
         </div>
     </div>
-    
-    <div class="col-lg-3 col-md-6">
-        <div class="card text-center" style="background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%); color: white; border: none;">
-            <div class="card-body">
-                <div style="font-size: 2.5rem; margin-bottom: 0.5rem;">👨‍🎓</div>
-                <h3 class="fw-bold mb-1">@(ViewBag.TotalCursos > 0 ? Math.Round((double)ViewBag.TotalMatriculasGeral / ViewBag.TotalCursos, 1) : 0)</h3>
-                <p class="mb-0 small">Média de Alunos/Curso</p>
+    <div class="col-xxl-3 col-md-6">
+        <div class="card h-100 p-4">
+            <div class="stat-card">
+                <span class="stat-icon"><i class="fas fa-trophy"></i></span>
+                <div>
+                    <p class="stat-label mb-1">Conclusões</p>
+                    <span class="stat-value">@matriculasConcluidas</span>
+                </div>
             </div>
         </div>
     </div>
 </div>
 
-<!-- Features Section -->
-<div class="row g-4">
-    <div class="col-lg-8">
-        <div class="card h-100">
+<div class="row g-4 mb-4">
+    <div class="col-lg-6">
+        <div class="card h-100 chart-card">
             <div class="card-header">
-                <i class="fas fa-star me-2"></i>Recursos da Plataforma
+                <span class="fw-semibold"><i class="fas fa-chart-pie me-2"></i>Status das matrículas</span>
             </div>
             <div class="card-body">
-                <div class="row g-3">
-                    <div class="col-md-6">
-                        <div class="d-flex align-items-start">
-                            <div class="me-3" style="font-size: 1.5rem;">✅</div>
-                            <div>
-                                <h6 class="fw-bold mb-1">Gestão Completa</h6>
-                                <p class="text-muted small mb-0">Relacionamento N:N entre Alunos e Cursos com histórico detalhado</p>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="col-md-6">
-                        <div class="d-flex align-items-start">
-                            <div class="me-3" style="font-size: 1.5rem;">💰</div>
-                            <div>
-                                <h6 class="fw-bold mb-1">Controle Financeiro</h6>
-                                <p class="text-muted small mb-0">Campos decimais com precisão para valores monetários</p>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="col-md-6">
-                        <div class="d-flex align-items-start">
-                            <div class="me-3" style="font-size: 1.5rem;">📊</div>
-                            <div>
-                                <h6 class="fw-bold mb-1">Acompanhamento</h6>
-                                <p class="text-muted small mb-0">Controle de progresso e status das matrículas</p>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="col-md-6">
-                        <div class="d-flex align-items-start">
-                            <div class="me-3" style="font-size: 1.5rem;">🔒</div>
-                            <div>
-                                <h6 class="fw-bold mb-1">Proteção de Dados</h6>
-                                <p class="text-muted small mb-0">DeleteBehavior.Restrict para preservar histórico</p>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="col-md-6">
-                        <div class="d-flex align-items-start">
-                            <div class="me-3" style="font-size: 1.5rem;">🔍</div>
-                            <div>
-                                <h6 class="fw-bold mb-1">Busca Avançada</h6>
-                                <p class="text-muted small mb-0">Pesquisa por texto em Alunos e Cursos</p>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="col-md-6">
-                        <div class="d-flex align-items-start">
-                            <div class="me-3" style="font-size: 1.5rem;">⚡</div>
-                            <div>
-                                <h6 class="fw-bold mb-1">Validações</h6>
-                                <p class="text-muted small mb-0">Regras de negócio automatizadas e validações inteligentes</p>
-                            </div>
-                        </div>
-                    </div>
-                </div>
+                <canvas id="statusChart"></canvas>
             </div>
         </div>
     </div>
-
-    <div class="col-lg-4">
-        <div class="card h-100" style="background: linear-gradient(135deg, #dbeafe 0%, #e0e7ff 100%); border: none;">
+    <div class="col-lg-6">
+        <div class="card h-100 chart-card">
+            <div class="card-header">
+                <span class="fw-semibold"><i class="fas fa-chart-bar me-2"></i>Matrículas por curso</span>
+            </div>
             <div class="card-body">
-                <h5 class="fw-bold mb-3" style="color: #4f46e5;">🚀 Comece Agora</h5>
-                <div class="d-grid gap-3">
-                    <a asp-controller="Alunos" asp-action="Create" class="btn btn-primary">
-                        <i class="fas fa-plus me-2"></i>Novo Aluno
-                    </a>
-                    <a asp-controller="Cursos" asp-action="Create" class="btn btn-primary">
-                        <i class="fas fa-plus me-2"></i>Novo Curso
-                    </a>
-                    <a asp-controller="Matriculas" asp-action="Create" class="btn btn-primary">
-                        <i class="fas fa-plus me-2"></i>Nova Matrícula
-                    </a>
-                </div>
-                <hr class="my-4">
-                <p class="small text-muted mb-0">
-                    <i class="fas fa-info-circle me-2"></i>
-                    Sistema desenvolvido com ASP.NET Core MVC e PostgreSQL
-                </p>
+                <canvas id="coursesChart"></canvas>
             </div>
         </div>
     </div>
 </div>
+
+<div class="row g-4 mb-4">
+    <div class="col-lg-4">
+        <div class="card h-100">
+            <div class="card-body">
+                <h5 class="fw-semibold mb-3">Gestão acadêmica</h5>
+                <p class="text-muted mb-4">Centralize cadastros, mantenha os dados atualizados e acompanhe o ciclo completo do aluno.</p>
+                <ul class="list-unstyled d-grid gap-3">
+                    <li class="d-flex align-items-start gap-3">
+                        <span class="badge text-dark" style="background: var(--primary-soft);">01</span>
+                        <div>
+                            <strong class="d-block">Cadastre novos alunos</strong>
+                            <small class="text-muted">Crie perfis completos com dados de contato e histórico.</small>
+                        </div>
+                    </li>
+                    <li class="d-flex align-items-start gap-3">
+                        <span class="badge text-dark" style="background: var(--primary-soft);">02</span>
+                        <div>
+                            <strong class="d-block">Organize cursos</strong>
+                            <small class="text-muted">Gerencie trilhas de aprendizado e preços com clareza.</small>
+                        </div>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="card h-100">
+            <div class="card-body">
+                <h5 class="fw-semibold mb-3">Relatórios inteligentes</h5>
+                <p class="text-muted mb-4">Enxergue tendências, compare turmas e meça engajamento com dados em tempo real.</p>
+                <div class="d-flex flex-column gap-3">
+                    <div>
+                        <span class="text-muted">Taxa de conclusão média</span>
+                        <div class="progress mt-2">
+                            <div class="progress-bar bg-info" role="progressbar" style="width: @taxaConclusaoPercent%" aria-valuenow="@taxaConclusao" aria-valuemin="0" aria-valuemax="100"></div>
+                        </div>
+                    </div>
+                    <div>
+                        <span class="text-muted">Cursos por aluno</span>
+                        <div class="progress mt-2">
+                            <div class="progress-bar bg-success" role="progressbar" style="width: @cursosPorAlunoPercent%" aria-valuenow="@cursosPorAluno" aria-valuemin="0" aria-valuemax="100"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="card h-100">
+            <div class="card-body">
+                <h5 class="fw-semibold mb-3">Ações rápidas</h5>
+                <p class="text-muted mb-4">Ganhe velocidade nas tarefas do dia a dia com os atalhos principais.</p>
+                <div class="d-grid gap-2">
+                    <a asp-controller="Alunos" asp-action="Create" class="btn btn-outline-secondary text-start">
+                        <i class="fas fa-user-plus"></i> Cadastrar aluno
+                    </a>
+                    <a asp-controller="Cursos" asp-action="Create" class="btn btn-outline-secondary text-start">
+                        <i class="fas fa-book"></i> Criar curso
+                    </a>
+                    <a asp-controller="Matriculas" asp-action="Create" class="btn btn-outline-secondary text-start">
+                        <i class="fas fa-clipboard-list"></i> Nova matrícula
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3">
+    <div class="col-md-3 col-6">
+        <a asp-controller="Alunos" asp-action="Index" class="d-block quick-action-card p-4">
+            <i class="fas fa-users"></i>
+            <h6 class="fw-semibold mb-0">Alunos</h6>
+        </a>
+    </div>
+    <div class="col-md-3 col-6">
+        <a asp-controller="Cursos" asp-action="Index" class="d-block quick-action-card p-4">
+            <i class="fas fa-book-open"></i>
+            <h6 class="fw-semibold mb-0">Cursos</h6>
+        </a>
+    </div>
+    <div class="col-md-3 col-6">
+        <a asp-controller="Matriculas" asp-action="Index" class="d-block quick-action-card p-4">
+            <i class="fas fa-clipboard"></i>
+            <h6 class="fw-semibold mb-0">Matrículas</h6>
+        </a>
+    </div>
+    <div class="col-md-3 col-6">
+        <a asp-controller="Home" asp-action="Privacy" class="d-block quick-action-card p-4">
+            <i class="fas fa-gear"></i>
+            <h6 class="fw-semibold mb-0">Preferências</h6>
+        </a>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <script>
+        const statusLabels = @Html.Raw(ViewBag.StatusLabels ?? "[]");
+        const statusValues = @Html.Raw(ViewBag.StatusValues ?? "[]");
+        const courseLabels = @Html.Raw(ViewBag.CursoLabels ?? "[]");
+        const courseValues = @Html.Raw(ViewBag.CursoValues ?? "[]");
+
+        const rootStyles = getComputedStyle(document.documentElement);
+        const primaryColor = rootStyles.getPropertyValue('--primary').trim() || '#4f46e5';
+        const secondaryColor = rootStyles.getPropertyValue('--secondary').trim() || '#8b5cf6';
+        const accentColor = '#22c55e';
+        const textMuted = rootStyles.getPropertyValue('--text-muted').trim() || '#6b7280';
+
+        if (statusLabels.length) {
+            const ctxStatus = document.getElementById('statusChart');
+            new Chart(ctxStatus, {
+                type: 'doughnut',
+                data: {
+                    labels: statusLabels,
+                    datasets: [{
+                        data: statusValues,
+                        backgroundColor: [primaryColor, accentColor, '#ef4444'],
+                        hoverOffset: 8,
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                color: textMuted,
+                                usePointStyle: true,
+                                padding: 16
+                            }
+                        }
+                    },
+                    cutout: '65%'
+                }
+            });
+        }
+
+        if (courseLabels.length) {
+            const ctxCourses = document.getElementById('coursesChart');
+            new Chart(ctxCourses, {
+                type: 'bar',
+                data: {
+                    labels: courseLabels,
+                    datasets: [{
+                        data: courseValues,
+                        backgroundColor: courseValues.map(() => primaryColor),
+                        borderRadius: 14,
+                        maxBarThickness: 42
+                    }]
+                },
+                options: {
+                    scales: {
+                        x: {
+                            grid: { display: false },
+                            ticks: { color: textMuted }
+                        },
+                        y: {
+                            beginAtZero: true,
+                            grid: { color: 'rgba(107, 114, 128, 0.15)' },
+                            ticks: { color: textMuted, precision: 0 }
+                        }
+                    },
+                    plugins: {
+                        legend: { display: false }
+                    }
+                }
+            });
+        }
+    </script>
+}

@@ -2,17 +2,79 @@
 
 @{
     ViewData["Title"] = "Cursos";
+    var totalPreco = Model.Sum(c => c.PrecoBase);
+    var totalHoras = Model.Sum(c => c.CargaHoraria);
 }
 
-<!-- Page Header -->
-<div class="d-flex justify-content-between align-items-center mb-4">
-    <div>
-        <h2 class="fw-bold mb-1">📖 Gerenciar Cursos</h2>
-        <p class="text-muted mb-0">Controle de todos os cursos disponíveis na plataforma</p>
+<!-- Simple Page Header -->
+<div class="mb-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <div>
+            <h2 class="fw-bold mb-2">
+                <i class="fas fa-book me-3"></i>Gerenciar Cursos
+            </h2>
+            <p class="text-muted mb-0">Controle de todos os cursos disponíveis na plataforma</p>
+        </div>
+        <a asp-action="Create" class="btn btn-primary">
+            <i class="fas fa-plus me-2"></i>Novo Curso
+        </a>
     </div>
-    <a asp-action="Create" class="btn btn-primary">
-        <i class="fas fa-plus me-2"></i>Novo Curso
-    </a>
+    
+    <!-- Stats Row -->
+    <div class="row g-3 mt-2">
+        <div class="col-md-3">
+            <div class="card">
+                <div class="card-body p-3 d-flex align-items-center">
+                    <div class="rounded-circle d-flex align-items-center justify-content-center me-3" style="width: 50px; height: 50px; background: var(--secondary-color); color: white;">
+                        <i class="fas fa-book-open"></i>
+                    </div>
+                    <div>
+                        <h4 class="mb-0 fw-bold">@Model.Count()</h4>
+                        <small class="text-muted">Total Cursos</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card">
+                <div class="card-body p-3 d-flex align-items-center">
+                    <div class="rounded-circle d-flex align-items-center justify-content-center me-3" style="width: 50px; height: 50px; background: #22c55e; color: white;">
+                        <i class="fas fa-dollar-sign"></i>
+                    </div>
+                    <div>
+                        <h4 class="mb-0 fw-bold">@totalPreco.ToString("C0")</h4>
+                        <small class="text-muted">Valor Total</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card">
+                <div class="card-body p-3 d-flex align-items-center">
+                    <div class="rounded-circle d-flex align-items-center justify-content-center me-3" style="width: 50px; height: 50px; background: #3b82f6; color: white;">
+                        <i class="fas fa-clock"></i>
+                    </div>
+                    <div>
+                        <h4 class="mb-0 fw-bold">@totalHoras</h4>
+                        <small class="text-muted">Total Horas</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card">
+                <div class="card-body p-3 d-flex align-items-center">
+                    <div class="rounded-circle d-flex align-items-center justify-content-center me-3" style="width: 50px; height: 50px; background: #f59e0b; color: white;">
+                        <i class="fas fa-chart-line"></i>
+                    </div>
+                    <div>
+                        <h4 class="mb-0 fw-bold">@(Model.Any() ? Math.Round(totalHoras / (decimal)Model.Count(), 0) : 0)h</h4>
+                        <small class="text-muted">Média/Curso</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
 </div>
 
 <!-- Search Bar -->
@@ -21,7 +83,9 @@
         <form asp-action="Index" method="get">
             <div class="row g-3 align-items-end">
                 <div class="col-md-9">
-                    <label class="form-label">🔍 Buscar Curso</label>
+                    <label class="form-label fw-semibold">
+                        <i class="fas fa-search me-2"></i>Buscar Curso
+                    </label>
                     <input type="text" name="searchString" value="@ViewData["CurrentFilter"]" 
                            class="form-control" placeholder="Digite o título ou descrição do curso..." />
                 </div>
@@ -43,17 +107,19 @@
 <!-- Table Card -->
 <div class="card">
     <div class="card-header">
-        <i class="fas fa-list me-2"></i>Lista de Cursos
+        <h5 class="mb-0 fw-semibold">
+            <i class="fas fa-list me-2"></i>Lista de Cursos
+        </h5>
     </div>
     <div class="card-body p-0">
         <div class="table-responsive">
             <table class="table table-hover mb-0">
                 <thead>
                     <tr>
-                        <th>📚 Título</th>
-                        <th>💰 Preço Base</th>
-                        <th>⏱️ Carga Horária</th>
-                        <th class="text-center" style="width: 250px;">⚙️ Ações</th>
+                        <th><i class="fas fa-book-open me-2"></i>Título</th>
+                        <th><i class="fas fa-dollar-sign me-2"></i>Preço Base</th>
+                        <th><i class="fas fa-clock me-2"></i>Carga Horária</th>
+                        <th class="text-center" style="width: 250px;"><i class="fas fa-cog me-2"></i>Ações</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -62,11 +128,21 @@
                         @foreach (var item in Model)
                         {
                             <tr>
-                                <td class="fw-semibold">@item.Titulo</td>
+                                <td class="fw-semibold">
+                                    <div class="d-flex align-items-center">
+                                        <div class="rounded-circle d-flex align-items-center justify-content-center me-3" style="width: 40px; height: 40px; background: var(--secondary-color); color: white;">
+                                            <i class="fas fa-graduation-cap"></i>
+                                        </div>
+                                        @item.Titulo
+                                    </div>
+                                </td>
                                 <td>
                                     <span class="badge bg-success">@item.PrecoBase.ToString("C")</span>
                                 </td>
-                                <td>@item.CargaHoraria h</td>
+                                <td>
+                                    <i class="fas fa-clock me-2 text-muted"></i>
+                                    <span class="fw-semibold">@item.CargaHoraria</span> horas
+                                </td>
                                 <td class="text-center">
                                     <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-sm btn-info" title="Ver Detalhes">
                                         <i class="fas fa-eye"></i>
@@ -84,9 +160,14 @@
                     else
                     {
                         <tr>
-                            <td colspan="4" class="text-center py-5 text-muted">
-                                <i class="fas fa-inbox fa-3x mb-3 d-block" style="opacity: 0.3;"></i>
-                                <p class="mb-0">Nenhum curso encontrado</p>
+                            <td colspan="4" class="text-center py-5">
+                                <div>
+                                    <i class="fas fa-inbox fa-3x mb-3 d-block text-muted" style="opacity: 0.3;"></i>
+                                    <p class="mb-0 text-muted">Nenhum curso encontrado</p>
+                                    <a asp-action="Create" class="btn btn-primary mt-3">
+                                        <i class="fas fa-plus me-2"></i>Adicionar Primeiro Curso
+                                    </a>
+                                </div>
                             </td>
                         </tr>
                     }
